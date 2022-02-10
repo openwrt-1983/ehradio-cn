@@ -1,5 +1,5 @@
-#ifndef displayST7735_h
-#define displayST7735_h
+#ifndef displaySSD1306_h
+#define displaySSD1306_h
 
 #include "Arduino.h"
 #include <Adafruit_GFX.h>
