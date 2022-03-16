@@ -11,6 +11,14 @@
 #define TFT_LINEHGHT    8
 #define TFT_FRAMEWDT    0
 
+#define SCROLLDELTA 8
+#define SCROLLTIME 332
+#define META_SIZE       1
+#define TITLE_TOP1 TFT_FRAMEWDT + TFT_LINEHGHT+1
+#define TITLE_SIZE2     0
+#define PLCURRENT_SIZE  1
+
+
 #define PLMITEMS        7
 #define PLMITEMLENGHT   40
 #define PLMITEMHEIGHT   10

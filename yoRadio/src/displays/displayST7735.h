@@ -12,6 +12,7 @@
 #define PLMITEMS        7
 #define PLMITEMLENGHT   40
 #define PLMITEMHEIGHT   22
+#define TITLE_TOP2 TFT_FRAMEWDT + 3 * TFT_LINEHGHT
 
 class DisplayST7735: public Adafruit_ST7735 {
   public:
