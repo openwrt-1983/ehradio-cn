@@ -13,6 +13,10 @@
 #define PLMITEMLENGHT   40
 #define PLMITEMHEIGHT   22
 #define TITLE_TOP2 TFT_FRAMEWDT + 3 * TFT_LINEHGHT
+#define TITLE_FG2       SILVER
+
+#define SCROLLDELTA 3
+#define SCROLLTIME 67
 
 class DspCore: public Adafruit_ST7735 {
   public:
