@@ -334,9 +334,9 @@ void Audio::begin(){
     CS_HIGH();
     delay(170);
 
-    // Init SPI in slow mode ( 0.25 MHz )
-    VS1053_SPI_CTL   = SPISettings( 250000, MSBFIRST, SPI_MODE0);
-    VS1053_SPI_DATA  = SPISettings(8000000, MSBFIRST, SPI_MODE0); // SPIDIV 10 -> 80/10=8.00 MHz	//800000
+    // Init SPI in slow mode ( 0.2 MHz ) — matches Maleksm's original yoRadio config
+    VS1053_SPI_CTL   = SPISettings( 200000, MSBFIRST, SPI_MODE0);
+    VS1053_SPI_DATA  = SPISettings(6700000, MSBFIRST, SPI_MODE0); // SPIDIV 12 -> 80/12=6.66 MHz
     delay(20);
 //    VS1053_SPI._clock    = 250000;
 //    VS1053_SPI._bitOrder = MSBFIRST;
@@ -368,12 +368,6 @@ void Audio::begin(){
 
     if(VS_PATCH_ENABLE) loadUserCode(); // load in VS1053B if you want to play flac
     setVUmeter();
-
-    // Re-assert SCI_MODE after patch loading — the flac plugin may have
-    // overwritten it (clearing SM_LINE1 among other bits), which can
-    // prevent analog audio output on some hardware configurations.
-    write_register(SCI_MODE, _BV(SM_SDINEW) | _BV(SM_LINE1));
-    await_data_request();
 
 //    startSong();
     startAudioTask();
