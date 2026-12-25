@@ -56,8 +56,6 @@
 #define BTN_MODE             1
 
 /* --- No rotary encoder (SuperMini 无旋钮) --- */
-/* ENC_CLK / ENC_DT / ENC_SW 全部留默认 255 */
-#define ENC_STEPS            0
 
 /* --- No touchscreen --- */
 /* TS_MODEL 留默认 */

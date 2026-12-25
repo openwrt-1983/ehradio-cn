@@ -24,6 +24,20 @@ python3 "$ROOT_DIR/src/locale/make_wwwlocale.py"
 
 echo "[INFO] 开始编译 ..."
 cd "$ROOT_DIR"
-pio run
+PIO_BIN="/mnt/sdb1/esp32/env/python/bin/pio"
+if [ ! -x "$PIO_BIN" ]; then PIO_BIN="pio"; fi
+"$PIO_BIN" run
+
+echo "[INFO] 归档固件到 out/4m/ ..."
+mkdir -p "$ROOT_DIR/out/4m"
+FIRMWARE="$ROOT_DIR/.pio/build/s3_supermini/firmware.bin"
+if [ -f "$FIRMWARE" ]; then
+  cp "$FIRMWARE" "$ROOT_DIR/out/4m/s3_supermini.bin"
+  cp "$ROOT_DIR/.pio/build/s3_supermini/bootloader.bin" "$ROOT_DIR/out/4m/"
+  cp "$ROOT_DIR/.pio/build/s3_supermini/partitions.bin" "$ROOT_DIR/out/4m/"
+  ls -la "$ROOT_DIR/out/4m/"
+else
+  echo "[WARN] 未找到固件 $FIRMWARE"
+fi
 
 echo "[INFO] 编译完成"
