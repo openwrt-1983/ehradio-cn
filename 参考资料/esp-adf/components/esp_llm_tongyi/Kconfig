@@ -1,0 +1,25 @@
+menu "ESP LLM Tongyi"
+
+    menu "Audio profile"
+
+        config ESP_LLM_TONGYI_SAMPLE_RATE
+            int "Audio sample rate (Hz)"
+            default 16000
+
+        config ESP_LLM_TONGYI_FRAME_SIZE_MS
+            int "Downstream Opus frame size (ms)"
+            default 60
+
+        config ESP_LLM_TONGYI_BIT_RATE_KBPS
+            int "Downstream bit rate (kbps)"
+            default 32
+
+        config ESP_LLM_TONGYI_CAPTURE_UPLINK_BITRATE
+            int "Capture uplink Opus bitrate (bps)"
+            default 24000
+
+    endmenu
+
+    rsource "components/esp_tongyi/Kconfig"
+
+endmenu

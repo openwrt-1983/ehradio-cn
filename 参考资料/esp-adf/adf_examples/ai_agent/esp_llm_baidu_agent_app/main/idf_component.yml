@@ -1,0 +1,41 @@
+dependencies:
+  idf:
+    version: ">=5.5"
+  espressif/esp_llm_baidu:
+    version: "~1.0.0-beta2"
+    override_path: "../../../../components/esp_llm_baidu"
+  espressif/esp_audio_capture_service:
+    version: "~1.0.0-beta1"
+    override_path: "../../../../components/esp_audio_capture_service"
+  espressif/esp_audio_player_service:
+    version: "~1.0.0-beta1"
+    override_path: "../../../../components/esp_audio_player_service"
+  espressif/esp_config_manager:
+    version: "~1.0.0-beta1"
+    override_path: "../../../../components/esp_config_manager"
+  espressif/esp_service:
+    version: "~1.0.0-beta1"
+    override_path: "../../../../components/esp_service"
+  espressif/esp_wifi_service:
+    version: "~1.0.0-beta1"
+    override_path: "../../../../components/esp_wifi_service"
+  espressif/esp_video_capture_service:
+    version: "~1.0.0-beta1"
+    override_path: "../../../../components/esp_video_capture_service"
+  espressif/esp_video_player_service:
+    version: "~1.0.0-beta1"
+    override_path: "../../../../components/esp_video_player_service"
+  espressif/cjson:
+    require: private
+    version: "^1.7.19"
+    rules:
+      - if: "idf_version >=6.0"
+  # esp32p4 has no radio of its own; Wi-Fi runs on the esp32c6 companion.
+  espressif/esp_hosted:
+    version: "^2.12"
+    rules:
+      - if: "target in [esp32p4]"
+  espressif/esp_wifi_remote:
+    version: "~1.6"
+    rules:
+      - if: "target in [esp32p4]"

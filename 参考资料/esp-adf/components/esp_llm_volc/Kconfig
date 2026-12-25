@@ -1,0 +1,66 @@
+menu "ESP LLM Volc"
+
+    menu "Audio profile"
+
+        choice ESP_LLM_VOLC_AUDIO_CODEC
+            prompt "RTC audio codec"
+            default ESP_LLM_VOLC_AUDIO_CODEC_G711A
+
+            config ESP_LLM_VOLC_AUDIO_CODEC_OPUS
+                bool "OPUS (16 kHz)"
+                select AUDIO_ENCODER_OPUS_SUPPORT
+                select AUDIO_DECODER_OPUS_SUPPORT
+
+            config ESP_LLM_VOLC_AUDIO_CODEC_G711A
+                bool "G.711 A-law (8 kHz)"
+
+            config ESP_LLM_VOLC_AUDIO_CODEC_G711U
+                bool "G.711 mu-law (8 kHz)"
+
+        endchoice
+
+    endmenu
+
+    menu "Video RTC profile"
+
+        config ESP_LLM_VOLC_VIDEO_PUBLISH
+            bool "Publish RTC video track when video uplink is enabled"
+            default n
+
+        config ESP_LLM_VOLC_VIDEO_SUBSCRIBE
+            bool "Subscribe RTC remote video"
+            default n
+
+        choice ESP_LLM_VOLC_VIDEO_CODEC
+            prompt "RTC video codec"
+            default ESP_LLM_VOLC_VIDEO_CODEC_JPEG
+
+            config ESP_LLM_VOLC_VIDEO_CODEC_JPEG
+                bool "JPEG"
+
+            config ESP_LLM_VOLC_VIDEO_CODEC_H264
+                bool "H.264"
+
+        endchoice
+
+    endmenu
+
+    config ESP_LLM_VOLC_TLS_USE_CRT_BUNDLE
+        bool "Verify Volc servers with the ESP-IDF certificate bundle"
+        default n
+        depends on MBEDTLS_CERTIFICATE_BUNDLE
+        help
+            By default the Volc TLS clients (device registration and RTC signalling)
+            trust only the single root certificate built into the component. Enable
+            this to verify servers against the ESP-IDF certificate bundle
+            (esp_crt_bundle) instead, so a server CA change can be handled by the
+            bundle configuration without a component update.
+
+            Note: Device registration uses the bundle on both ESP-IDF 5.x and 6.x.
+            RTC signalling overrides the prebuilt library's TLS verify hook from
+            ESP-IDF 6.x (Mbed TLS 4) onward; on ESP-IDF 5.x, RTC signalling
+            continues to use the built-in root certificate.
+
+    rsource "components/volc_conv_ai/Kconfig"
+
+endmenu

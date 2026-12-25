@@ -1,0 +1,14 @@
+include:
+  - project: '$CI_TOOLS_PROJECT'
+    ref: 'main'
+    file:
+      - '/ci/gitlab_templates/standard-pipeline.yml'
+
+variables:
+  # Must match include.ref. ci-tools templates are consumed from the default branch.
+  CI_TOOLS_REF: "main"
+  APP_DISCOVERY_MODE: "apps_yaml"
+  BUILD_RUNNER_TAG: "multimedia_build"
+  ENABLE_SYNC_REGRESSION: "1"
+  TARGET_GITHUB_REPO: "git@github.com:espressif/esp-adf.git"
+  DOCS_PROD_URL_BASE: "https://docs.espressif.com/projects/esp-adf"

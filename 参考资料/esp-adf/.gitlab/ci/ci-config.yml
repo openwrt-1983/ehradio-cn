@@ -1,0 +1,80 @@
+variables:
+  # Version configuration
+  IDF_VERSIONS:
+    - v5.5.3:
+        BUILD_IMAGE: "$CI_DOCKER_REGISTRY/esp-env-v5.5:3"
+        TEST_IMAGE: "$CI_DOCKER_REGISTRY/target-test-env-v5.5:2"
+        # alsa-capable image for audio loopback; v5.3 image (py3.9) works for v5.5.x
+        AUDIO_LOOPBACK_TEST_IMAGE: "$CI_DOCKER_REGISTRY/target_test_env_v5.3:2"
+        AUDIO_LOOPBACK_PYTHONPATH: "/usr/local/lib/python3.9/dist-packages"
+    - release/v6.1:
+        BUILD_IMAGE: "$NEW_CI_IDF_DOCKER_REGISTRY/ci/images/idf-v6.1:1"
+        TEST_IMAGE: "$NEW_CI_IDF_DOCKER_REGISTRY/ci/images/idf-v6.1-target-test:1"
+        # alsa-capable image for audio loopback; v6.0 image (py3.10) works for v6.1
+        AUDIO_LOOPBACK_TEST_IMAGE: "$CI_DOCKER_REGISTRY/target_test_env_v6.0:1"
+        AUDIO_LOOPBACK_PYTHONPATH: "/usr/local/lib/python3.10/dist-packages"
+
+  # Latest version (required): ``${LATEST_IDF_VERSION}``
+  # Scanners and generated_triggers in tools/ci/apps.yaml all depend on this field
+  LATEST_IDF_VERSION: release/v6.1
+
+  IDF_EXTRA_ACTIONS_PATH: "./managed_components/espressif__esp_board_manager"
+  MAX_APPS_PER_BUILD_JOB: "10"
+
+
+SUPPORT_BOARDS:
+  - ESP_LYRAT_V4_3:
+      chip: "esp32"
+      board_name: ""
+      idf_version: ""
+  - ESP_LYRATD_MSC_V2_2:
+      chip: "esp32"
+      board_name: ""
+      idf_version: ""
+  - ESP_LYRAT_MINI_V1_1:
+      chip: "esp32"
+      board_name: "esp32_lyrat_mini_1_1"
+      idf_version: ">=3.3,<=${LATEST_IDF_VERSION}"
+  - ESP32_KORVO_DU1906:
+      chip: "esp32"
+      board_name: ""
+      idf_version: ""
+  - ESP32_S2_KALUGA_1_V1_2:
+      chip: "esp32s2"
+      board_name: ""
+      idf_version: ">=4.2,<=${LATEST_IDF_VERSION}"
+  - ESP32_S3_KORVO2_V3:
+      chip: "esp32s3"
+      board_name: "esp32_s3_korvo_2_3"
+      idf_version: ">=4.4,<=${LATEST_IDF_VERSION}"
+      parallel:
+        build_examples: 4
+        build_ut: 2
+        test_examples: 2
+        test_ut: 2
+  - ESP32_C3_LYRA_V2:
+      chip: "esp32c3"
+      board_name: "esp32_c3_lyra"
+      idf_version: ">=5.1,<=${LATEST_IDF_VERSION}"
+  - ESP32_C6_DEVKIT:
+      chip: "esp32c6"
+      board_name: ""
+      idf_version: ">=5.4,<=${LATEST_IDF_VERSION}"
+  - ESP32_P4_FUNCTION_EV:
+      chip: "esp32p4"
+      board_name: "esp32_p4_function_ev_board"
+      idf_version: ">=5.4,<=${LATEST_IDF_VERSION}"
+      parallel:
+        build_examples: 4
+        build_ut: 2
+        test_examples: 2
+        test_ut: 2
+  - ESP32_S31_KORVO_1:
+      chip: "esp32s31"
+      board_name: "esp32_s31_korvo_1"
+      idf_version: ">=6.1,<=${LATEST_IDF_VERSION}"
+      parallel:
+        build_examples: 4
+        build_ut: 2
+        test_examples: 2
+        test_ut: 2

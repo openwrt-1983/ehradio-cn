@@ -1,0 +1,8 @@
+# This example only needs esp_service core + event hub (no MCP / HTTP transports).
+CONFIG_ESP_MCP_ENABLE=n
+
+# Increase main task stack — board manager init uses the app-main stack
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+
+# Console output — 1 MBaud for fast logging during key testing
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=1000000

@@ -1,0 +1,37 @@
+version: "1.0.0-beta2"
+description: ESP RTMP service for RTMP server, puller and pusher
+url: https://github.com/espressif/esp-adf/tree/master/components/esp_rtmp_service
+documentation: "https://github.com/espressif/esp-adf/blob/master/components/esp_rtmp_service/README.md"
+issues: "https://github.com/espressif/esp-adf/issues"
+
+tags:
+  - "RTMP"
+  - "rtmp_service"
+  - "esp_service"
+  - "gmf"
+  - "adf"
+
+dependencies:
+  espressif/esp_service:
+    require: public
+    version: "~1.0.0-beta1"
+    override_path: "../esp_service"
+  espressif/esp_media_service:
+    require: public
+    version: "~1.0.0-beta1"
+    override_path: "../esp_media_service"
+  espressif/esp_media_protocols:
+    require: public
+    version: "~1.0"
+  espressif/media_lib_sal:
+    require: public
+    version: "~1.0"
+  espressif/gmf_core:
+    require: public
+    version: "~1.2"
+  espressif/cjson:
+    require: private
+    version: "^1.7.19"
+
+examples:
+  - path: "./examples/rtmp_service"

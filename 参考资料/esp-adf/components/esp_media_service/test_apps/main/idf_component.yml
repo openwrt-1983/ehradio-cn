@@ -1,0 +1,5 @@
+dependencies:
+  espressif/esp_media_service:
+    require: public
+    version: "~1.0.0-beta1"
+    override_path: "../.."

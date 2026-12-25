@@ -1,0 +1,35 @@
+version: "1.0.1"
+description: Espressif Coze is a lightweight SDK based on WebSocket
+url: https://github.com/espressif/esp-adf/tree/master/components/esp_coze
+issues: https://github.com/espressif/esp-adf/issues
+
+tags:
+  - "coze"
+  - "websocket"
+  - "llm"
+  - "adf"
+
+files:
+  exclude:
+    - "test_apps/**/*"
+
+dependencies:
+  # Upper bound: stop/close/send semantics relied on by the transport may change across majors.
+  espressif/esp_websocket_client: "^1.7.0"
+  espressif/cjson:
+    version: "^1.7.19"
+    rules:
+      - if: "idf_version >=6.0"
+
+targets:
+  - esp32
+  - esp32s3
+  - esp32s2
+  - esp32p4
+  - esp32c3
+  - esp32c6
+  - esp32c5
+  - esp32s31
+
+examples:
+  - path: ../../adf_examples/ai_agent/esp_llm_coze_agent_app

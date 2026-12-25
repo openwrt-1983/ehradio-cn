@@ -1,0 +1,23 @@
+version: "1.0.0-beta2"
+description: Media catalog and playlist management component for Espressif multimedia applications
+url: https://github.com/espressif/esp-adf/tree/master/components/esp_playlist
+repository: https://github.com/espressif/esp-adf.git
+documentation: https://github.com/espressif/esp-adf/tree/master/components/esp_playlist#readme
+issues: https://github.com/espressif/esp-adf/issues
+tags:
+  - playlist
+  - gmf
+  - adf
+
+files:
+  exclude:
+    - "test_apps/**/*"
+
+dependencies:
+  idf: ">=5.4"
+  espressif/cjson:
+    require: private
+    version: "^1.7.19"
+
+examples:
+  - path: "./examples/playlist_benchmark"
