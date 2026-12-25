@@ -2,501 +2,488 @@
 
 # ehRadio
 
-***This documentation is the same on the [Github Page](https://trip5.github.io/ehRadio/), which may be easier to read.***
+[English](README.en.md) | **简体中文**
 
-## Introduction
+***本文档与 [Github Page](https://trip5.github.io/ehRadio/) 相同，那里可能更易读。***
+
+## 介绍
 
 <img src="images/Display_ILI9488_Trip5.jpg" width="50%">
 
-ehRadio runs on an ESP32-S3 to play Internet radio streams.
+ehRadio 运行在 ESP32-S3 上，用于播放网络电台流。
 
-A radio may be built using an ESP32-S3, an audio decoder, a display, and some inputs.
-ESP32-WROOM boards are possible but are untested. PSRAM is required so WROVER boards are not supported.
-In some cases, like for the ES3C28P, no peripherals are even needed.
+收音机可以用 ESP32-S3、音频解码器、显示屏和一些输入设备来搭建。
+ESP32-WROOM 板子也可以但未经测试。需要 PSRAM，所以不支持 WROVER 板子。
+在某些情况下（比如 ES3C28P），甚至不需要任何外设。
 
-To develop, I prefer [VS Code](https://code.visualstudio.com/) but you may try other IDEs.
-I compile using [Platformio](https://platformio.org/) but it may compile in Arduino IDE as well.
-Some libraries may only be available from [Platformio Registry](https://registry.platformio.org/).
+开发时我偏好用 [VS Code](https://code.visualstudio.com/)，但你也可以尝试其他 IDE。
+我用 [Platformio](https://platformio.org/) 编译，也可以用 Arduino IDE 编译。
+有些库可能只能从 [Platformio Registry](https://registry.platformio.org/) 获取。
 
-If you have zero desire to use VS Code but still want to build a radio, that's OK, too.
-I would suggest you read the documentation a bit to make sure you get the right firmware for your radio.
+如果你完全不想用 VS Code 但仍然想搭建收音机，那也没问题。
+建议你先读读文档，确保拿到适合你的收音机的固件。
 
-ehRadio was forked from [ёRadio](https://github.com/e2002/yoradio/) / yoRadio v0.9.533 and would not exist without
-the years of work e2002 put into it.  Read [A History of ESP Radios](#a-history-of-esp-radios) for more.
+ehRadio 派生自 [ёRadio](https://github.com/e2002/yoradio/) / yoRadio v0.9.533，没有 e2002 多年的工作就不会存在。
+更多内容见 [ESP 收音机简史](#esp-收音机简史)。
 
 ---
 
-## Features
+## 特性
 
-ehRadio is focused on increasing usability for a non-builder / non-coder while at the same time
-stressing future-compatibility for builders (starting with the ESP32-S3 and future ESP boards).
+ehRadio 的目标是在提升非搭建者 / 非程序员可用性的同时，
+强调对搭建者的未来兼容性（从 ESP32-S3 和未来的 ESP 板子开始）。
 
-ehRadio inherits a lot from ёRadio, but improvements have been made to make it more usable, more stable, more customizable,
-with more codec support and ability to play high-bitrate streams.
+ehRadio 继承了很多 ёRadio 的东西，但做了改进：更可用、更稳定、更可定制，
+编解码器支持更多，能播放高码率流。
 
-### Features For Users
+### 面向用户的特性
 
-  - Uses ёRadio input control architecture
-    - up to 2 rotaries and 6 control buttons
-    - touchscreen control (basic swipes and taps)
-    - IR remote control
-    - up to 8 Go-To buttons (favorites)
+  - 使用 ёRadio 的输入控制架构
+    - 最多 2 个旋转编码器和 6 个控制按钮
+    - 触摸屏控制（基本滑动和点按）
+    - IR 遥控器
+    - 最多 8 个 Go-To 按钮（收藏夹）
 
-  - Display Options Changeable While Running
-    - 37 locales available
-      - Matrix fonts contain most Latin / Cyrillic characters
-      - other fonts will fallback to available characters
-    - system font
-    - clock font
-    - themes
-    - screen layout
-    - VU type
+  - 运行中可更改的显示选项
+    - 37 种语言可用
+      - 矩阵字体包含大部分拉丁 / 西里尔字符
+      - 其他字体会回退到可用字符
+    - 系统字体
+    - 时钟字体
+    - 主题
+    - 屏幕布局
+    - VU 类型
 
-  - Mobile-first WebUI design
-    - 50 locales available
-    - WebUI easily accessed using [ehDP](https://github.com/trip5/eh-Device-Scanner)
-    - radio station streams can be explored using [Radio-browser](https://www.radio-browser.info/) API search
-    - playlists can be edited, imported, exported to files
-    - playlists can be imported, merged, and shared via [webstations](https://github.com/trip5/webstations) curated lists
-    - upload files directly using the SD Card Manager
-    - WebUI themes match display themes
+  - 移动优先的 WebUI 设计
+    - 50 种语言可用
+    - WebUI 可用 [ehDP](https://github.com/trip5/eh-Device-Scanner) 轻松访问
+    - 电台流可用 [Radio-browser](https://www.radio-browser.info/) API 搜索探索
+    - 播放列表可编辑、导入、导出为文件
+    - 播放列表可用 [webstations](https://github.com/trip5/webstations) 精选列表导入、合并、分享
+    - 用 SD 卡管理器直接上传文件
+    - WebUI 主题与屏幕主题匹配
 
-  - [Web flasher](https://trip5.github.io/ehRadio/flasher.html)
-    - updates will preserve your NVS preferences and filesystem
+  - [Web 烧录器](https://trip5.github.io/ehRadio/flasher.html)
+    - 更新会保留你的 NVS 偏好和文件系统
 
-  - Internet OTA updates
-    - make getting a new version easy-peasy
-    - *caveat:* your build must be in the `builds` folder of this repository
+  - 网络 OTA 更新
+    - 获取新版本轻松愉快
+    - *注意：* 你的构建必须在本仓库的 `builds` 文件夹中
 
-### Features For Builders
+### 面向搭建者的特性
 
-  - Development is primarily focused on ESP32-S3
-    - 8MB+ flash recommended (4MB possible but will break features)
-    - PSRAM is required (2MB supported, 4MB+ recommended)
-    - ESP-WROVER with PSRAM supported but untested (feedback is welcome)
+  - 开发主要聚焦 ESP32-S3
+    - 推荐 8MB+ flash（4MB 也可以但会损失功能）
+    - 必须有 PSRAM（支持 2MB，推荐 4MB+）
+    - 支持带 PSRAM 的 ESP-WROVER 但未测试（欢迎反馈）
 
-  - Multiple decoders supported
-    - I2S DAC Modules are recommended and well-supported: PCM5102,UDA1334, MAX98357A, ES8311 (mono)
-    - VS1053 updated and well-supported
+  - 支持多种解码器
+    - 推荐且支持良好：I2S DAC 模块（PCM5102、UDA1334、MAX98357A、ES8311 单声道）
+    - VS1053 已更新且支持良好
 
-  - Display architecture based on ёRadio
-    - multiple themes and layouts compiled-in
-    - tools in codebase to edit/import themes and layouts
+  - 基于 ёRadio 的显示架构
+    - 编译内置多种主题和布局
+    - 代码库中有工具可编辑/导入主题和布局
 
-  - SPI architecture supports non-standard pins
-    - uses custom-named buses `SPIA` and `SPIB` defined in `myoptions.h`
-    - recommended to use default pins wherever possible
+  - SPI 架构支持非标准引脚
+    - 使用 `myoptions.h` 中自定义命名的总线 `SPIA` 和 `SPIB`
+    - 尽量推荐使用默认引脚
 
-  - Read the [Hardware Choices](Hardware.md) guide for more information
+  - 更多信息读 [硬件选择](Hardware.md) 指南
 
-  - Read below for how to configure and flash firmware all online
+  - 下方有全流程在线配置和烧录固件的方法
 
-### Features For Tinkerers
+### 面向折腾者的特性
 
-  - System and user default settings can be set in `myoptions.h`
-    - still changeable in WebUI
+  - 系统和用户默认设置可在 `myoptions.h` 中设置
+    - 仍可在 WebUI 中更改
 
-  - Commands can be sent over MQTT, Telnet, and HTTP
-    - almost all WebUI [commands](Commands.md) are available
-    - with MQTT, Home Assistant integration is possible, too
+  - 命令可通过 MQTT、Telnet、HTTP 发送
+    - 几乎所有 WebUI [命令](Commands.md) 都可用
+    - 用 MQTT 还能接入 Home Assistant
 
-  - Many tools are included in the codebase to edit:
-    - layouts (on a live display)
-    - themes (both display and WebUI)
-    - fonts (both system and clock)
-    - translations
+  - 代码库包含大量编辑工具：
+    - 布局（在实时显示屏上）
+    - 主题（屏幕和 WebUI）
+    - 字体（系统和时钟）
+    - 翻译
 
 ---
 
 ## WebUI
 
-The WebUI is optimized for mobile browsers but looks great on PCs, too.
+WebUI 针对移动浏览器优化，在电脑上也很漂亮。
 
 <img src="images/Screenshot_Player_Web.jpg" width="33%">
 
-More screenshots from the WebUI are [here](WebUI.md).
+WebUI 更多截图见 [这里](WebUI.md)。
 
 ---
 
-## Documentation
+## 文档
 
-The best starting point is this README, followed by [Hardware Choices](Hardware.md).
+最佳起点是本 README，其次是 [硬件选择](Hardware.md)。
 
-Also, many notes are included in the [myoptions Generator](https://trip5.github.io/ehRadio/myoptions/generator.html).
+[myoptions 生成器](https://trip5.github.io/ehRadio/myoptions/generator.html) 里也包含很多注释。
 
-This can assist in making a very good `myoptions.h` file, which should be placed in the root of the build folder next to `platformio.ini` (which the generator also makes).
+它可以帮你生成一份很好的 `myoptions.h` 文件，应放在构建文件夹根目录（与生成器同时生成的 `platformio.ini` 旁边）。
 
-The generator contains almost all supported hardware peripherals and build options which can be used when building an ehRadio, as well as many notes.
-It can generate a shareable link (the configuration is compressed into the URL) and can even contain advanced options and notes.
+生成器包含几乎所有支持的硬件外设和构建选项，以及大量注释。
+它可以生成可分享的链接（配置压缩进 URL），甚至可包含高级选项和注释。
 
-The generator page and its script are licensed separately from the rest of ehRadio: forking and local
-use are allowed, public hosting is not. See [docs/myoptions/LICENSE.txt](docs/myoptions/LICENSE.txt).
+生成器页面及其脚本与 ehRadio 其余部分单独授权：允许 fork 和本地使用，不允许公开托管。见 [docs/myoptions/LICENSE.txt](docs/myoptions/LICENSE.txt)。
 
-If you need to get more advanced options, there are more build options and comments and notes in `options.h`.
-You can use these notes to further customize your `myoptions.h`.
-Some hardware questions may also be answered within this file.
+需要更多高级选项？`options.h` 里有更多构建选项、注释和说明。
+可用这些注释进一步定制你的 `myoptions.h`。
+有些硬件问题也可能在这个文件里得到解答。
 
-Want to get even more advanced? There are bunches of notes and tools in the codebase including font editors & builders, localization tools, and more.
+想更进阶？代码库里有大量注释和工具，包括字体编辑器 / 构建器、本地化工具等。
 
-### Generator Notes (Building & Flashing Online)
+### 生成器注释（在线构建与烧录）
 
-After completing a configuration using the [myoptions Generator](https://trip5.github.io/ehRadio/myoptions/generator.html),
-there are options to copy or download `myoptions.h` and `platformio.ini` files.
+用 [myoptions 生成器](https://trip5.github.io/ehRadio/myoptions/generator.html) 完成配置后，
+可以复制或下载 `myoptions.h` 和 `platformio.ini` 文件。
 
-Important for saving your edits is to click `Copy Link`.
-The URL is rebuilt and copied to your clipboard. It contains your entire configuration.
+保存编辑的关键是点击 `Copy Link`。
+URL 会重建并复制到剪贴板，包含你的全部配置。
 
-Next to that is a `Build in the Cloud` button. With that, you can submit an "issue" to the ehRadio repository.
-After submission, your firmware will be built and a bot will post a special link to the online flasher with which you can flash your new firmware.
-Pay attention to the comments. The bot may need 10 to 20 minutes to build your firmware and reply.
+旁边是 `Build in the Cloud` 按钮。用它可以向 ehRadio 仓库提交 issue。
+提交后你的固件会被构建，机器人会在在线烧录器上发一个特殊链接，用它烧录新固件。
+注意机器人可能需要 10 到 20 分钟来构建并回复。
 
-Your firmware link will expire in a week or so, depending on various factors.
+固件链接大约一周后过期，视各种因素而定。
 
-No need to download and muck about with code at all!
+完全不用下载代码折腾！
 
 ---
 
-## Languages
+## 语言
 
-Language-preference may be set using `myoptions.h` but all languages are available in all firmwares and are easily changeable in the WebUI.
+语言偏好可用 `myoptions.h` 设置，但所有固件都包含所有语言，WebUI 里轻松切换。
 
-If using a display other than English (either on the display or in the WebUI), there may be errors in the translation.
-Mostly they were added with machine-translation tools.
-Fixes or additions are always welcome.
-There are tools in the codebase to assist with translation work but hand-editing the `.json` files is not too hard.
+如果屏幕或 WebUI 使用英语以外的语言，翻译里可能有错误。
+大部分是机器翻译工具添加的。欢迎修复或补充。
+代码库里有辅助翻译的工具，但手工编辑 `.json` 文件也不难。
 
 <img src="images/Display_ST7796_Kle7rx.jpg" width="50%">
 
-Language-support is directly hardcoded into the firmware and use the [Matrix-Fonts 8x6-series fonts](https://github.com/trip5/Matrix-Fonts#8x6-series-fonts).
-In addition, [Unix X11](https://www.cl.cam.ac.uk/~mgk25/ucs-fonts.html), [HP 100LX](https://int10h.org/oldschool-pc-fonts/),
-and [ATI SmallW](https://int10h.org/oldschool-pc-fonts/) are also included.
+语言支持直接硬编码进固件，使用 [Matrix-Fonts 8x6 系列字体](https://github.com/trip5/Matrix-Fonts#8x6-series-fonts)。
+此外还包含 [Unix X11](https://www.cl.cam.ac.uk/~mgk25/ucs-fonts.html)、[HP 100LX](https://int10h.org/oldschool-pc-fonts/)、
+和 [ATI SmallW](https://int10h.org/oldschool-pc-fonts/)。
 
-While the Matrix-Fonts cover more characters than the others, it is still not complete.
-Characters not available in a font will be fallback to available characters using a substitution function.
-`ATI SmallW` in particular doesn't even have Cyrillic coverage so the results are amusing.
-
----
-
-## System Options
-
-### dBcut Auto
-
-The `playlist.csv` file has a 3rd column, formerly ovol (offset volume), used to "tame" loud streams. This is now `dBcut`.
-It will apply a cut to the dB volume of some streams so that when switching between, a user doesn't suddenly have to lower their volume.
-
-Turning on "Auto dBcut" means the device itself will automatically calculate these values for streams
-**as they are played**, and update the playlist on-device.
-
-For a stream with no `dBcut` value, the Playlist Editor will show `?` and, as an auditory clue, the initial volume will ramp up to a safe volume in about 3 seconds.
-An initial estimate will be made during the first 30 seconds.
-Volume changes may be very obvious during this period.
-A first calculation will require 5 minutes after that estimate period, at which point the value is written to the playlist.
-A second calculation (which continues based on the first calculation) is made during another 10 minute period, and the playlist is updated again (if the calculation changed).
-You may hear slight volume changes as adjustments are made to `dBcut` during these periods.
-
-If enabling it while playing a stream, stop and restart playback to begin learning that station.
-
-### dBcut Auto Always
-
-Turning on "dBcut Auto Always" will continue re-calculating and updating streams even if they already have a valid `dBcut` value.
-Turn this off if you would rather have values set once automatically and only later adjusted by using the Playlist Editor
-(manually adjusting the playing stream will affect the audio).
-
-### dBcut Enable
-
-This option is available when "dBcut Auto" is disabled.
-Turn it on to honor `dBcut` from the playlist without automatic calculation.
-Off will ignore `dBcut` numbers in the playlist completely.
-
-### Scan for Best Wi-Fi on Boot
-
-Normally, the device will do a fast and blind connect to the local wireless network.
-For networks with only one access point, this is correct but unfortunately on mesh networks, may result in
-your radio connecting to a distant, sub-optimal access point.
-
-Checking this will ensure it connects to the AP that has the strongest signal.
-
-### eh Discovery Protocol
-
-Although the radio can also advertise itself on the network using mDNS, ehDP ensures an easy way to connect to the radio's WebUI using an app.
-In simple terms, the app will send out a request over the network which devices with a WebUI can respond to.
-
-For devices without a display, this makes connecting to the WebUI extremely simple.
-
-Read more about how it works and get the app [here](https://trip5.github.io/eh-Device-Scanner/).
+Matrix-Fonts 覆盖的字符比其他字体多，但仍不完整。
+字体里没有的字符会用替换函数回退到其他可用字符。
+`ATI SmallW` 甚至没有西里尔字母覆盖，效果很有意思。
 
 ---
 
-## Mode Icons 
+## 系统选项
 
-Most displays will show an icon next to the IP address to show which mode the player is in:
+### dBcut 自动
 
-**Web Mode** <img src="images/Icon_Web.png">
+`playlist.csv` 文件有第 3 列，原名 ovol（偏移音量），用于"驯服"大音量的流。现在叫 `dBcut`。
+它会对某些流的 dB 音量做削减，切换电台时用户不用突然调低音量。
 
-**SD Mode** <img src="images/Icon_SD.png">
+打开"自动 dBcut"意味着设备会在播放时自动计算这些值，并更新设备上的播放列表。
 
-Since the IP is only shown when the WebUI is available, the mode icon will appear alone for a bit.
+对没有 `dBcut` 值的流，播放列表编辑器会显示 `?`，并作为听觉提示，初始音量会在约 3 秒内渐升到安全音量。
+前 30 秒会做初始估计。这段时间音量变化可能很明显。
+估计期之后需要 5 分钟完成首次计算，此时值写入播放列表。
+之后 10 分钟做第二次计算（基于第一次），播放列表再次更新（如果计算变了）。这些时段里你可能听到音量微调。
 
-## Boot Mode Icons 
+播放中启用的话，停止并重新播放才开始学习该电台。
 
-As part of the boot animation, an icon will appear on the right of the loading animation to reflect the boot modes.
+### dBcut 始终自动
 
-### Smart Start <img src="images/Icon_Play.png">
+打开"dBcut 始终自动"会对已有有效 `dBcut` 值的流继续重新计算并更新。
+如果你更希望值只自动设定一次、之后仅用播放列表编辑器手动调整（手动调整正在播放的流会影响音频），就关掉它。
 
-Selectable in the `Settings` of the WebUI, `Smart Start` will automatically play the station stream or SD file which was playing when last powered-off.
+### dBcut 启用
 
-### Safe Mode <img src="images/Icon_Pause.png">
+这个选项在"dBcut 自动"关闭时可用。
+打开则遵循播放列表里的 `dBcut`，不做自动计算。关闭则完全忽略播放列表里的 dBcut 值。
 
-After booting, the device waits a few seconds after all services have finished to mark the boot as stable (in NVS).
-If powering off before this time has elapsed, the next boot will enter "safe mode" - which disables smart start, auto update, and will start in online (not SD) mode.
+### 开机扫描最佳 Wi-Fi
 
-### SD Offline Mode <img src="images/Icon_SD.png">
+通常设备会快速盲连本地无线网络。
+只有一个接入点的网络这样没问题，但 mesh 网络上可能导致收音机连到远处、次优的接入点。
 
-To enter a special SD-card only mode (with network functionality disabled), hold down any button (including encoder switches) shortly after powering-up (until the display shows something).
-It is not necessary to hold this button while powering-up, and actually could cause issues if the builder put that button on a strapping pin.
+勾选后会确保连到信号最强的 AP。
 
-You can also enter this mode by pressing the play button, clicking a rotary encoder button, or tapping the touch screen
-in AP/Improv Mode or when you see `LOST`, which will trigger a reboot.
+### eh 发现协议（ehDP）
 
-An RTC module is required for the time to be displayed in this mode.
-Otherwise, the clock will not be shown.
+虽然收音机也可以用 mDNS 在网络上广播自己，但 ehDP 提供了用 App 连接收音机 WebUI 的简单方式。
+简单说，App 会在网络上发请求，带 WebUI 的设备会响应。
 
-Most settings, as set in the WebUI, are preserved in this mode.
-These functions are disabled: Safe mode, Deep Sleep, Mode switch.
+对没有显示屏的设备，这让连接 WebUI 极其简单。
 
-SD Shuffle (which makes the "previous" button do nothing) will be read from NVS preferences and changeable using Mode switch (the mode button or double-click of a rotary encoder).
-It is not saved to NVS preferences in this mode.  All other buttons will have expected behaviour.
-
-Exit this mode (and reboot with network functionality) by powering off and powering on again.
-Your radio will boot into whatever mode it did before.
+了解工作原理并获取 App [见这里](https://trip5.github.io/eh-Device-Scanner/)。
 
 ---
 
-## Filesystem (`/data` Folder)
+## 模式图标
 
-This is the folder that platformio should flash when uploading the filesystem. ehRadio uses LittleFS.
-This folder contains no files, only the 2 subfolders.
+多数显示屏会在 IP 地址旁显示一个图标，表示播放器处于哪种模式：
+
+**Web 模式** <img src="images/Icon_Web.png">
+
+**SD 模式** <img src="images/Icon_SD.png">
+
+由于 IP 只在 WebUI 可用时显示，模式图标会先单独出现一会儿。
+
+## 开机模式图标
+
+作为开机动画的一部分，加载动画右侧会出现一个图标，反映开机模式。
+
+### 智能启动 <img src="images/Icon_Play.png">
+
+可在 WebUI 的 `设置` 中选择，`智能启动` 会自动播放上次断电前正在播放的电台流或 SD 文件。
+
+### 安全模式 <img src="images/Icon_Pause.png">
+
+开机后设备会在所有服务完成后等几秒，把开机标记为稳定（写入 NVS）。
+如果在这段时间结束前断电，下次开机会进入"安全模式"——禁用智能启动、自动更新，并在线（非 SD）模式启动。
+
+### SD 离线模式 <img src="images/Icon_SD.png">
+
+进入专用 SD 卡模式（禁用网络功能）的方法：开机后短暂按住任意按钮（包括编码器开关）直到显示屏有内容。
+不必开机时就按住，实际如果搭建者把该按钮接在 strapping 引脚上，按住反而可能出问题。
+
+也可以在 AP/Improv 模式或看到 `LOST` 时按播放键、点编码器按钮或点触摸屏进入此模式，会触发重启。
+
+此模式下显示时间需要 RTC 模块，否则不显示时钟。
+
+多数设置（按 WebUI 设定）在此模式下保留。被禁用的功能：安全模式、深度睡眠、模式切换。
+
+SD 随机播放（让"上一首"按钮无效）从 NVS 偏好读取，可用模式切换（模式按钮或编码器双击）更改。
+此模式下不保存到 NVS 偏好。其他按钮行为正常。
+
+断电再上电即可退出此模式（带网络功能重启）。收音机会开机进入之前所在的模式。
+
+---
+
+## 文件系统（`/data` 文件夹）
+
+这是 platformio 上传文件系统时应烧录的文件夹。ehRadio 使用 LittleFS。
+此文件夹没有文件，只有 2 个子文件夹。
 
 ### `/data/www`
 
-This folder contains all needed file for the WebUI.
+此文件夹包含 WebUI 所需的全部文件。
 
-The standard ehRadio `platformio.ini` file runs `extra_scripts` to build a staged copy of this folder in `.pio/fsdata/`, gzipping every file except `rb_srvrs.json`. LittleFS is packed from that copy, so the source tree is never modified, and the smaller `.gz` files increase throughput for the WebUI.
+标准 ehRadio 的 `platformio.ini` 会用 `extra_scripts` 构建此文件夹的暂存副本到 `.pio/fsdata/`，除 `rb_srvrs.json` 外全部 gzip。LittleFS 从该副本打包，源码树不会被修改，更小的 `.gz` 文件提升 WebUI 吞吐量。
 
 ### `/data/data`
 
-This folder contains files needed for operation. You can put your own files here that make the radio run "out of the box."
-None are mandatory.  All of these files should be exported directly from ehRadio.
+此文件夹包含运行所需文件。你可以把自己的文件放这里，让收音机"开箱即用"。
+都不是必需的。所有文件都应直接从 ehRadio 导出。
 
-Examples of these files may be found in the `/builds/data` folder:
-  - `playlist.csv` contains a list of radio streams (up to 65,535 stations)
-  - `wifi.csv` is list of Wireless APs and passwords (up to 5 APs)
-  - `theme1.json`...`theme10.json` custom themes (must be single exported themes)
-  - `layout1.json`...`layout10.json` custom layouts (must be single exported layouts)
-
----
-
-## Serial Output
-
-When in doubt or having issues, check the serial output.  Serial output logs show a lot of useful information.
-Check `options.h` for defines you can add to your `myoptions.h` to view extended diagnostic information.
-Connecting to the radio via telnet will also show serial logs.
-
-Be aware that logging can add delays to time-sensitve functions so expect decreased decoding speed and minor display glitches.
+这些文件示例见 `/builds/data` 文件夹：
+  - `playlist.csv` 包含电台流列表（最多 65,535 个电台）
+  - `wifi.csv` 是无线 AP 及密码列表（最多 5 个 AP）
+  - `theme1.json`...`theme10.json` 自定义主题（必须是单导出的主题）
+  - `layout1.json`...`layout10.json` 自定义布局（必须是单导出的布局）
 
 ---
 
+## 串口输出
 
-## A Warning & Disclaimer
+有疑问或出问题就查串口输出。串口日志信息量很大。
+在 `options.h` 里查可添加到 `myoptions.h` 的 define，查看扩展诊断信息。
+用 telnet 连接收音机也会显示串口日志。
 
-With the `2026.07.31` release, the display architecture was overhauled to make layouts and colors changeable while running.
-
-Further, recent releases have begun to overhaul more of the the display architecture to make switching VUs and fonts changeable as well.
-
-This involved significant changes to the original ёRadio code and layouts.
-Tools are available in the repository to assist in converting files from ёRadio mods for inclusion in ehRadio.
-
-Trip5 builds include OLED 128x64 and TFTs 480x320, 320x240, 160x128.
-Other display sizes may have quirks or issues with layouts that need repair.
+注意日志会给时间敏感的函数加延迟，所以解码速度会下降、显示可能有小故障。
 
 ---
 
-## Radio Creations
+## 警告与免责声明
 
-I can't 100% confirm this, but I am pretty sure all devices built for other ESP-based radio projects will run ehRadio, as long as the hardware is supported.
-And although (as of `2026.06.15`), ehRadio has been reworked so an ESP32-S3 can be wired with an SPI display and a VS1053 (which ёRadio & ESP32-RadioV2 can't),
+`2026.07.31` 版本对显示架构做了大改，使布局和颜色可以在运行中更改。
 
-Below here are some sketches and helpful hints to building one of the "prebuilt" firmwares as available in the Releases and the
-[online flasher](https://trip5.github.io/ehRadio/flasher.html).
+此外近期版本开始继续改造显示架构，使 VU 和字体也可切换。
 
-If you already have a good idea on how the hardware works and would just like to use a prebuilt binary,
-check out the [Releases](https://github.com/trip5/ehRadio/releases/) and click on a link to open the generator with that binary's profile,
-which includes hardware needed, pins to connect, and more.
-There is also a `no_display` build here if you just wish to test functionality.
+这涉及对原 ёRadio 代码和布局的重大改动。仓库里有工具协助把 ёRadio 修改的文件转换为 ehRadio 格式。
 
-Note that if following this path, you don't necessarily to attach all peripherals (rotary, buttons, IR Receiver, SD card, display).
-The radio needs only the ESP board and the audio decoder to function... although your WebUI may show links to peripherals that don't exist.
+Trip5 的构建包含 OLED 128x64 和 TFT 480x320、320x240、160x128。
+其他尺寸显示屏的布局可能有怪癖或问题，需要修复。
 
-### Trip5's Radios
+---
 
-These are a few I have made, using cheap Bluetooth speakers from Aliexpress, gutted, and fitted with plastic cases stuck where the Bluetooth control once was.
+## 收音机制作
+
+我没法 100% 确认，但我相当确定其他 ESP 收音机项目搭建的设备都能跑 ehRadio，只要硬件受支持。
+而且（截至 `2026.06.15`），ehRadio 已改造，ESP32-S3 可以接 SPI 显示屏和 VS1053（ёRadio 和 ESP32-RadioV2 做不到），
+
+以下是搭建 [在线烧录器](https://trip5.github.io/ehRadio/flasher.html) 和 Releases 里"预构建"固件的草图和提示。
+
+如果你已经熟悉硬件工作原理、只想用预构建二进制，看 [Releases](https://github.com/trip5/ehRadio/releases/)，点链接打开带该二进制配置的生成器，
+包含所需硬件、接线引脚等。还有个 `no_display` 构建供只想测功能的人用。
+
+走这条路不必接全部外设（旋转编码器、按钮、IR 接收、SD 卡、显示屏）。
+收音机只需 ESP 板和音频解码器就能工作……虽然 WebUI 可能显示不存在的外设链接。
+
+### Trip5 的收音机
+
+这些是我做的几个，用的是 AliExpress 的便宜蓝牙音箱，拆掉后在原蓝牙控制位置塞塑料壳。
 
 ![image](images/creations/Trip5_ehRadio_family.jpg)
 
-I exclusively use XH2.54 connectors to connect between components with headers and to the ESP32-S3.
-With a bit of practice, it becomes quite easy to make reliable conections that can also be (fairly) easily changed later.
-They are way more reliable than using breadboards and duPont connectors.
+我全部用 XH2.54 连接器在部件间和 ESP32-S3 间连接。
+练熟之后做可靠连接不难，之后也（相当）容易改。比面包板和杜邦线可靠得多。
 
 ![image](images/creations/Trip5_SH1106_VS1053_3buttons1.jpg)
 
-And painter's tape keeps the components from making contact with each other when I stuff them into the speaker.
+美纹纸胶带防止塞入音箱时部件互相接触。
 
 ![image](images/creations/Trip5_SH1106_VS1053_3buttons2.jpg)
 
-Of course, switches will still require some soldering.
+当然开关还是要焊的。
 
-For more notes about this build, check out [my Notebook](docs/notebooks/notebook.md), which contains notes about various components.
+这个构建的更多笔记见 [我的笔记本](docs/notebooks/notebook.md)，包含各种部件笔记。
 
-A fair warning: These are pretty basic, with no expectation of audio isolation.
+直言不讳：这些很基础，没有音频隔离。
 
-At some point, I will make a more beautiful and nice-sounding radio, perhaps taking inspiration from:
+总有一天我会做更好的、音质更好的收音机，也许从这些获得灵感：
 
 - [ThomasH358](https://www.instructables.com/How-to-Build-a-Portable-Bluetooth-Tube-Amplifier/)
 - [WelshWoodWorking](https://www.instructables.com/Vintage-Style-MP3-Radio/)
 - [Peppy Radio Woodware](https://github.com/project-owner/Peppy.doc/wiki/Woodware)
 - [Peppy Player on DIY Audio](https://www.diyaudio.com/community/threads/peppy-player.288412/)
-- [Google Image Search](https://www.google.com/search?q=diy+arduino+radio+project&tbm=isch)
+- [Google 图片搜索](https://www.google.com/search?q=diy+arduino+radio+project&tbm=isch)
 
-### ёRadio Builds
+### ёRadio 构建
 
-Want to see more pictures? e2002 collected a lot of pictures of ёRadio builds [here](Images.md).
+想看更多图片？e2002 在 [这里](Images.md) 收集了大量 ёRadio 构建图。
 
 ---
 
-## A History of ESP Radios
+## ESP 收音机简史
 
-### In the beginning...
+### 最初...
 
-Edzelf was probably the first to work on the idea of an ESP-based radio with [Esp-radio](https://github.com/Edzelf/Esp-radio/), making his first Github upload
-[April 4, 2016](https://github.com/Edzelf/Esp-radio/tree/0a53a03c2301e9e5f0bfaee418942be67739dee0) which included audio decoding with a VS1053 decoder, built on a ESP8266.
+Edzelf 大概是第一个做 ESP 收音机理念的人，[Esp-radio](https://github.com/Edzelf/Esp-radio/)，首次上传
+[2016 年 4 月 4 日](https://github.com/Edzelf/Esp-radio/tree/0a53a03c2301e9e5f0bfaee418942be67739dee0)，基于 ESP8266 带 VS1053 解码。
 
-Edzelf then made [ESP32-Radio](https://github.com/Edzelf/ESP32-Radio/), with his first release on [May 23, 2017](https://github.com/Edzelf/ESP32-Radio/tree/c268677dd8e46db2b7a8bfbd12a131c169e32019).
-Later, [ESP32Radio-V2](https://github.com/Edzelf/ESP32Radio-V2/) was created on [October 4, 2021](https://github.com/Edzelf/ESP32Radio-V2/tree/81ea92481eb36e49c8983e9dd1e5a34fecca73a9) and includes I2S audio decoding (see below).
-Edzelf still maintains ESP32Radio-V2.
+Edzelf 随后做了 [ESP32-Radio](https://github.com/Edzelf/ESP32-Radio/)，首次发布
+[2017 年 5 月 23 日](https://github.com/Edzelf/ESP32-Radio/tree/c268677dd8e46db2b7a8bfbd12a131c169e32019)。
+后来 [ESP32Radio-V2](https://github.com/Edzelf/ESP32Radio-V2/) 于 [2021 年 10 月 4 日](https://github.com/Edzelf/ESP32Radio-V2/tree/81ea92481eb36e49c8983e9dd1e5a34fecca73a9) 创建，包含 I2S 音频解码（见下）。
+Edzelf 至今仍维护 ESP32Radio-V2。
 
-karawin began work on [Ka-Radio](https://github.com/karawin/Ka-Radio) with his first Github submission [June 15, 2016](https://github.com/karawin/Ka-Radio/tree/13df16e5bd4dcf646ebfa6ffbb1eeb43173d2093) for VS1053 and ESP8266.
-Unlike the other projects and libraries here, it is not done using Arduino code. It uses the ESP8266 RTOS SDK directly using C and assmbly.
-karawin continued with [Ka-Radio32](https://github.com/karawin/Ka-Radio32/), with the first commits on Github [September 20, 2017](https://github.com/karawin/Ka-Radio32/tree/8cfd1f9e41fff42723dcfb8ea1a3244bfe5ef4ae).
-Ka-Radio32 credits MrBuddyCasino's [ESP32_MP3_Decoder](https://github.com/MrBuddyCasino/ESP32_MP3_Decoder) for its I2S audio decoder, which was first put on Github
-[January 19, 2019](https://github.com/MrBuddyCasino/ESP32_MP3_Decoder/tree/f1a92e1fbdcca3f2ffc6570aa599bc24806d8fd1).
+karawin 从 [2016 年 6 月 15 日](https://github.com/karawin/Ka-Radio/tree/13df16e5bd4dcf646ebfa6ffbb1eeb43173d2093) 开始做 [Ka-Radio](https://github.com/karawin/Ka-Radio)（VS1053 + ESP8266）。
+与这里其他项目和库不同，它不用 Arduino 代码，而是直接用 C 和汇编跑 ESP8266 RTOS SDK。
+karawin 继续做了 [Ka-Radio32](https://github.com/karawin/Ka-Radio32/)，首次提交于
+[2017 年 9 月 20 日](https://github.com/karawin/Ka-Radio32/tree/8cfd1f9e41fff42723dcfb8ea1a3244bfe5ef4ae)。
+Ka-Radio32 的 I2S 音频解码致谢 MrBuddyCasino 的 [ESP32_MP3_Decoder](https://github.com/MrBuddyCasino/ESP32_MP3_Decoder)，首次发布于
+[2019 年 1 月 19 日](https://github.com/MrBuddyCasino/ESP32_MP3_Decoder/tree/f1a92e1fbdcca3f2ffc6570aa599bc24806d8fd1)。
 
-At some point, schreibfaul1 began work on the [ESP32-vs1053_ext](https://github.com/schreibfaul1/ESP32-vs1053_ext) library, making his first version available
-on Github [October 13, 2017](https://github.com/schreibfaul1/ESP32-vs1053_ext/tree/651dcce0f7d617a81153bc9a078ee8542db200f1), crediting Edzelf's ESP32-Radio as inspiration.
-Further work has been done by [nstepanets](https://github.com/nstepanets/ESP32-vs1053_ext) who took over [October 25, 2025](https://github.com/nstepanets/ESP32-vs1053_ext/tree/bddf3137ec361a6b13d0a1687d3065561d507b8c).
+某个时候 schreibfaul1 开始做 [ESP32-vs1053_ext](https://github.com/schreibfaul1/ESP32-vs1053_ext) 库，首版于
+[2017 年 10 月 13 日](https://github.com/schreibfaul1/ESP32-vs1053_ext/tree/651dcce0f7d617a81153bc9a078ee8542db200f1) 上 GitHub，致谢 Edzelf 的 ESP32-Radio 启发。
+后续工作由 [nstepanets](https://github.com/nstepanets/ESP32-vs1053_ext) 于 [2025 年 10 月 25 日](https://github.com/nstepanets/ESP32-vs1053_ext/tree/bddf3137ec361a6b13d0a1687d3065561d507b8c) 接手。
 
-schreibfaul1 also created the [ESP32-audioI2S](https://github.com/schreibfaul1/ESP32-audioI2S) library, making his first version available on Github [October 28, 2018](https://github.com/schreibfaul1/ESP32-audioI2S/tree/dc87801a7b1b369925080276cedd5a019715470a).
-Work continues on that library today. Coming full circle, Edzelf likely adapted this library when working on ESP32Radio-V2 radio.
+schreibfaul1 还创建了 [ESP32-audioI2S](https://github.com/schreibfaul1/ESP32-audioI2S) 库，首版于 [2018 年 10 月 28 日](https://github.com/schreibfaul1/ESP32-audioI2S/tree/dc87801a7b1b369925080276cedd5a019715470a) 上 GitHub。
+该库至今仍在开发。兜了一圈，Edzelf 做 ESP32Radio-V2 时大概也用了这个库。
 
-It is hard to say definitively, but more than likely all of these projects have inspired each other in various ways.  The DNA of all these projects are still evident in ёRadio and ehRadio.
+很难下定论，但这些项目大概率互相启发过。这些项目的 DNA 在 ёRadio 和 ehRadio 里都清晰可见。
 
-If you have more information about the history of these projects or corrections to this story, I'd be interested to know!
+如果你有更多这些项目历史的信息或这个故事的更正，我很乐意知道！
 
 ### ёRadio
 
-Russian site 4PDA's megathread "WI-FI internet radio DIY" started in [November 21, 2020](https://4pda.to/forum/index.php?showtopic=1010378), at first primarily centered around modifications to Ka-Radio32.
-This thread contains a lot of useful information regarding hardware. I can't say how much of this information was used to improve Ka-Radio but easy (e2002) and Wolle (schreibfaul1) both appear to have improved their libraries using this information.
+俄语 4PDA 论坛 megathread"WI-FI internet radio DIY"始于 [2020 年 11 月 21 日](https://4pda.to/forum/index.php?showtopic=1010378)，最初主要围绕 Ka-Radio32 修改。
+这个帖子里有很多硬件有用信息。我不能说这些信息有多少被用于改进 Ka-Radio，但 easy（e2002）和 Wolle（schreibfaul1）显然都据此改进了他们的库。
 
-e2002 began sharing his work on the 4PDA "WI-FI internet radio DIY" thread [January 25, 2022](https://4pda.to/forum/index.php?showtopic=1010378&st=1800#entry112992611).
+e2002 从 [2022 年 1 月 25 日](https://4pda.to/forum/index.php?showtopic=1010378&st=1800#entry112992611) 开始在 4PDA 帖子里分享他的工作。
 
-[ёRadio](https://github.com/e2002/yoradio/) v0.4.170 was first added to Github [Feb 4, 2022](https://github.com/e2002/yoradio/tree/6c847cdc308150e786e5340200f8e3ea18c01042), based primarily on schreibfaul1's libraries.
+[ёRadio](https://github.com/e2002/yoradio/) v0.4.170 于 [2022 年 2 月 4 日](https://github.com/e2002/yoradio/tree/6c847cdc308150e786e5340200f8e3ea18c01042) 首次上 GitHub，主要基于 schreibfaul1 的库。
 
 ### ehRadio
 
-In July 2023, I built my first radio using Edzelf's [ESP32Radio-V2](https://github.com/Edzelf/ESP32Radio-V2/).
-In November 2024, I discovered [ёRadio](https://github.com/e2002/yoradio/) and on December 26, 2024, I made my [first PR](https://github.com/e2002/yoradio/pull/125).
+2023 年 7 月，我用 Edzelf 的 [ESP32Radio-V2](https://github.com/Edzelf/ESP32Radio-V2/) 搭了我的第一台收音机。
+2024 年 11 月，我发现 [ёRadio](https://github.com/e2002/yoradio/)，12 月 26 日我提了 [第一个 PR](https://github.com/e2002/yoradio/pull/125)。
 
-In May 2025 I began adding full support for Radio-browser API with the hope it would improve a user's experience. I also merged many of maleksm's mods.
-That PR started [June 13, 2025](https://github.com/e2002/yoradio/pull/184) was abandoned June 19, 2025 with a ridiculous amount of changes.
+2025 年 5 月我开始添加 Radio-browser API 完整支持，希望改善用户体验。也合并了 maleksm 的很多修改。
+那个 PR 于 [2025 年 6 月 13 日](https://github.com/e2002/yoradio/pull/184) 启动，6 月 19 日放弃，改动量大得离谱。
 
-In retrospect, proposing thousands of lines of changes was rude and unrealistic.  After some thought, ehRadio was forked August 10, 2025.
-On May 21, 2026, ehRadio was officially deforked from ёRadio on Github.
+事后来看，提出几千行改动既失礼又不现实。思考之后，ehRadio 于 [2025 年 8 月 10 日](https://github.com/e2002/yoradio) fork。
+2026 年 5 月 21 日，ehRadio 在 Github 上正式与 ёRadio 脱离关系。
 
-I will add a note here that although I do use AI-assisted coding, I am not a "vibe-coder" - except for python and javascript.
-I welcome all pull requests but please follow the rules as laid out in `copilot-instructions.md` and `code-summary.md`,
-the former of which is a set of hard rules for AI-assisted coding, the latter of which is an AI-generated `Bible` of the codebase to help an LLM maintain codebase consistancy.
+说明一下：我确实用 AI 辅助编码，但我不是"vibe-coder"——Python 和 JavaScript 除外。
+欢迎所有 PR，但请遵守 `copilot-instructions.md` 和 `code-summary.md` 里的规则，
+前者是 AI 辅助编码的硬规则，后者是 AI 生成的代码库"圣经"，帮助 LLM 保持代码库一致性。
 
-#### Audio Libraries
+#### 音频库
 
-ehRadio was based on the `ESP32-audioI2S` library from [Maleksm's ёRadio mod v0.9.434m](https://4pda.to/forum/index.php?showtopic=1010378&st=11240#entry125839228),
-likely mostly from schreibfaul1's library [3.1.0 January 7, 2025](https://github.com/schreibfaul1/ESP32-audioI2S/releases/tag/3.1.0).
+ehRadio 基于 [Maleksm 的 ёRadio 修改 v0.9.434m](https://4pda.to/forum/index.php?showtopic=1010378&st=11240#entry125839228) 的 `ESP32-audioI2S` 库，
+大概率主要来自 schreibfaul1 的库 [2025 年 1 月 7 日 3.1.0](https://github.com/schreibfaul1/ESP32-audioI2S/releases/tag/3.1.0)。
 
-For VS1053 decoding, ehRadio based its library on the `ESP32-vs1053_ext` library from `nsteplanets` [PR226](https://github.com/e2002/yoradio/pull/226) to yoRadio.
+VS1053 解码方面，ehRadio 的库基于 nstepanets 的 `ESP32-vs1053_ext` 库，通过给 yoRadio 的 [PR226](https://github.com/e2002/yoradio/pull/226)。
 
-Both libraries have been further optimized to get the best playback possible.
-On `2026.11.16`, ehRadio was updated to `espressif 8.0.0` and includes patches so as to make FLAC streams possible.
-Both audio libraries now include fixes to make `OGG/Flac` streams at up to `1.5Mbps` possible.
+两个库都进一步优化以获得最佳播放效果。
+`2026.11.16`，ehRadio 更新到 `espressif 8.0.0`，包含使 FLAC 流成为可能的补丁。
+两个音频库现在都包含使 `OGG/Flac` 流最高 `1.5Mbps` 成为可能的修复。
 
-There are notes in the `libraries` folder regarding some of the "Frankenstein" operations performed.
+`libraries` 文件夹里有关于部分"弗兰肯斯坦"式操作的笔记。
 
 ---
 
-## Update History
+## 更新历史
 
-### Updates
+### 更新
 
-| Date       | Release Notes    |
+| 日期       | 发布说明    |
 | ---------- | ---------------- |
-| 2026.12.20 | Generator updated (shorter URLs), ILI9488/9486 gamma fix added |
-| 2026.12.16 | Documentation updates (esp. RTC & Isolation), `platformio.ini` stages `data` files, fixes to: WebUI, buffer bar flicker, stream re-connect |
-| 2026.12.03 | Online builds and flashing now possible, no dBcut on SD, minor fix to WebUI ᶠⁿᵒʳᵈ|
-| 2026.12.01 | Fixes to: buttons starting SD Offline Mode, new version check & auto-update, myoptions generator |
-| 2026.11.29 | Go-to buttons added, fixes to: scrolling text, playlist, SD pause, `DEEP_SLEEP_DISABLE`, I2C/SPI speeds |
-| 2026.11.26 | Fixes to: WebUI, bug fixes to display issues (priority, scroll timing, bitrate) |
-| 2026.11.22 | Update to `espressif 8.0.0`, FLAC possible, decoding improvements (I2S and VS1053), dBcut replaces ovol (with Auto options) |
-| 2026.11.09 | ***Breaking changes*** LittleFS (not SPIFFS), SD File Manager (and fixes to SD Mode), SDMMC, Playlist Validator, major work on layouts & screen fonts & themes & VU (for all displays & changeable while running, theme/layout editor added), screensaver VU & info text, fixes to: SSD1322 & SSD1327 & NV3007 added (thanks kle7rx!), `ROTATE_90` for square displays, WebUI (options added, fixed for Firefox), IR (mute/power added), recovery from network stack crashes and Wi-fi and stream reconnects, library change: `elims/PsychicMqttClient` & MQTT/HA improved, LCD displays removed, HLS AAC streams fixed, icons prettier, many patches to the audio libraries, boot time shorter |
-| 2026.08.19 | Stability and bug fixes (SD Offline), documentation |
-| 2026.08.13 | Memory usage, stability, and bug fixes (especially to SD, VS1053) |
-| 2026.08.03 | Minor fixes (and whoops) fixed Search and Curated |
-| 2026.07.31 | Layouts and Themes changeable while running, various fixes to touchscreen, font glyph fallback behaviour, battery functions simplified, playlist verification, localization 100%? |
-| 2026.07.20 | Various fixes to inputs, SD Offline mode, `DSP_DUMMY`, SD metadata, `Controls.md` edit, w/Kle7rx: mute |
-| 2026.07.17 | Various fixes to safe mode, boot screen shows version and mode, `Hardware.md` edit |
-| 2026.07.12 | SD Offline Mode added, `Hardware.md` added, fixes to Deep Sleep, smart start, SD index, SD metadata, VS1053 volume curve, PSRAM |
-| 2026.07.05 | More fixes to VS1053, Wake from Deep Sleep now works on all RTC-capable pins |
-| 2026.07.01 | 🍁 Minor fixes: WebUI, Display, Locales, VS1053 patch, smart start (last station plays after OTA/flash upgrade) |
-| 2026.06.29 | Unicode 8x6 fonts with full multilingual support, `Share` added to Playlist Editor, Nextion support removed, VS1053 library updated (patch functional) |
-| 2026.06.18 | WebUI files now served from PSRAM cache (if available) which eliminates audio stuttering for I2S decoders, adjustments to PSRAM-related code, rotary encoders fix |
-| 2026.06.15 | SPI fixed so SPI Display and VS1053 are possible, SD fixes, Wi-fi reconnect smarter, generator indicates safe pins |
-| 2026.06.08 | Fixed Search/Curated additions corrupting the playlist, changing stations faster, connect errors fail faster, safe mode entered after unsuccessful boot (disables smartstart, autoupdate) |
-| 2026.06.03 | Displays overhauled to support more displays more easily, I2S volume now cubic polynomial, `VOLUME_SCALE 42` reduces volume increments from 254, volume steps removed, generator updated |
-| 2026.05.29 | IR fixed, HA component updated, playlist page mode added for ILI9486/9488, playing current station does nothing, documentation completely overhauled |
-| 2026.05.26 | `De-fork from ёRadio` Theme updated, Chunky6 font, fixes to `options.h`: `BTN_*` fixed & `ENC_*` renamed, screensaver fixes, battery widgets, ILI9225 from ёRadio v0.9.710, generator updated, partitions changed |
-| 2026.05.19 | This readme, myoptions generator, cpu cores/stack sizes optimized (monitor added), auto dimming, plugins removed, general & specific code repair, refactor, optimization |
-| 2026.05.08 | SPI buses more flexible, unified commandhandler and error logging, Home Assistant component fixed, OTA & naming methods finalized |
-| 2026.04.09 | major and minor changes to structure, aggressive reconnect to wi-fi |
-| 2026.03.30 | OTA page reload graceful, 3 javascript files combined to 1 (`script2.js`) |
-| 2026.03.22 | ehDP added, playlist editor grabbable fixed |
-| 2026.03.18 | multiple weather providers, screensaver mode fixed, https connection improved, w/Kasperaitis: multi-locales in display and WebUI, Kasperaitis: battery handling |
-| 2026.02.18 | WebUI improved, Curated Lists, default playlist on first boot, Smart start fixed, SPIFFS cleanup, Kasperaitis: battery monitor and telnet formatting |
-| 2026.02.06 | online flasher, improv mode |
-| 2026.02.04 | scan/connect wi-fi, use PIO libraries and less local libraries, Kasperaitis: ES8311 and FT6336 (for ES3C28) |
-| 2025.08.31 | Display fixes and other fixes from ёRadio up to v0.9.693 including framebuffer |
-| 2025.08.20 | Online updater fixed, WebUI fixes for mobile displays, MQTT added to WebUI |
-| 2025.08.12 | `builds\` folder added to share configurations, hotspot AP mode fixed, preferences in `myoptions.h`, improvements from ёRadio v0.9.574 |
-| 2025.08.10 | `ehRadio begins`, folders restructured, `data\` files stay uncompressed (compressed in from Releases, which radio can download), timezones.json updated automatically |
-| 2025.07.23 | more options in WebUI |
-| 2025.07.19 | PR to ёRadio v0.9.533: EEProm storage changed to Preferences, fixes for screens that can't display certain characters, ESPFileUpdater added (updates timezones and Radio Browser servers), proper timezones, many macros added to `myoptions.h`, Radio station search, Playback queue now RTOS background task, improved JSON and CSV file importing, maleksm's backlightdown and decoder improvements, ESP8266 support removed |
+| 2026.12.20 | 生成器更新（更短 URL），ILI9488/9486 gamma 修复 |
+| 2026.12.16 | 文档更新（尤其 RTC 与隔离），`platformio.ini` 暂存 `data` 文件，修复：WebUI、缓冲条闪烁、流重连 |
+| 2026.12.03 | 在线构建与烧录成为可能，SD 无 dBcut，WebUI 小修复 ᶠⁿᵒʳᵈ |
+| 2026.12.01 | 修复：按钮启动 SD 离线模式、新版本检查与自动更新、myoptions 生成器 |
+| 2026.11.29 | Go-To 按钮，修复：滚动文本、播放列表、SD 暂停、`DEEP_SLEEP_DISABLE`、I2C/SPI 速度 |
+| 2026.11.26 | 修复：WebUI、显示问题修复（优先级、滚动时序、码率） |
+| 2026.11.22 | 更新至 `espressif 8.0.0`，FLAC 成为可能，解码改进（I2S 和 VS1053），dBcut 取代 ovol（带自动选项） |
+| 2026.11.09 | ***破坏性变更*** LittleFS（非 SPIFFS）、SD 文件管理器（及 SD 模式修复）、SDMMC、播放列表验证器、布局与屏幕字体与主题与 VU 重大改进（所有显示屏 + 运行时可改，添主题/布局编辑器）、屏保 VU 与信息文本、修复：SSD1322 与 SSD1327 与 NV3007 支持（感谢 kle7rx！）、方形显示屏 `ROTATE_90`、WebUI（新增选项、Firefox 修复）、IR（加静音/电源）、从网络栈崩溃和 Wi-Fi 及流重连恢复、库变更：`elims/PsychicMqttClient` 与 MQTT/HA 改进、LCD 显示屏移除、HLS AAC 流修复、图标更漂亮、音频库大量补丁、开机时间更短 |
+| 2026.08.19 | 稳定性与 bug 修复（SD 离线）、文档 |
+| 2026.08.13 | 内存占用、稳定性、bug 修复（尤其 SD、VS1053） |
+| 2026.08.03 | 小修复（哎呀）修复 Search 和 Curated |
+| 2026.07.31 | 运行时可改布局与主题、触摸屏多项修复、字体字形回退行为、电池功能简化、播放列表验证、本地化 100%？ |
+| 2026.07.20 | 输入多项修复、SD 离线模式、`DSP_DUMMY`、SD 元数据、`Controls.md` 编辑、w/Kle7rx：静音 |
+| 2026.07.17 | 安全模式多项修复、开机屏显示版本与模式、`Hardware.md` 编辑 |
+| 2026.07.12 | 加入 SD 离线模式、`Hardware.md` 加入、修复深度睡眠、智能启动、SD 索引、SD 元数据、VS1053 音量曲线、PSRAM |
+| 2026.07.05 | VS1053 更多修复、深度睡眠唤醒现在所有 RTC 可用引脚都工作 |
+| 2026.07.01 | 🍁 小修复：WebUI、显示屏、本地化、VS1053 补丁、智能启动（OTA/烧录后播上一电台） |
+| 2026.06.29 | Unicode 8x6 字体全多语言支持、播放列表编辑器加 `Share`、移除 Nextion 支持、VS1053 库更新（补丁可用） |
+| 2026.06.18 | WebUI 文件现在从 PSRAM 缓存提供（如有），消除 I2S 解码器音频卡顿、调整 PSRAM 相关代码、旋转编码器修复 |
+| 2026.06.15 | SPI 修复使 SPI 显示屏与 VS1053 成为可能、SD 修复、Wi-Fi 重连更聪明、生成器标记安全引脚 |
+| 2026.06.08 | 修复 Search/Curated 添加损坏播放列表、切台更快、连接错误更快失败、开机失败后进入安全模式（禁用智能启动、自动更新） |
+| 2026.06.03 | 显示屏大改以更易支持更多显示屏、I2S 音量改为三次多项式、`VOLUME_SCALE 42` 减小音量步进、移除音量步进、生成器更新 |
+| 2026.05.29 | IR 修复、HA 组件更新、ILI9486/9488 加播放列表页模式、播放当前电台无效、文档全面重写 |
+| 2026.05.26 | `脱离 ёRadio`、主题更新、Chunky6 字体、修复 `options.h`：`BTN_*` 修复 & `ENC_*` 重命名、屏保修复、电池部件、来自 ёRadio v0.9.710 的 ILI9225、生成器更新、分区变更 |
+| 2026.05.19 | 本 readme、myoptions 生成器、CPU 核心/栈大小优化（加监控）、自动调光、移除插件、通用与专项代码修复、重构、优化 |
+| 2026.05.08 | SPI 总线更灵活、统一命令处理器与错误日志、Home Assistant 组件修复、OTA 与命名方法定稿 |
+| 2026.04.09 | 结构与大小改动、激进的 Wi-Fi 重连 |
+| 2026.03.30 | OTA 页优雅重载、3 个 javascript 文件合并为 1 个（`script2.js`） |
+| 2026.03.22 | 加入 ehDP、修复播放列表编辑器抓取 |
+| 2026.03.18 | 多个天气提供方、屏保模式修复、https 连接改进、w/Kasperaitis：显示屏与 WebUI 多语言、Kasperaitis：电池处理 |
+| 2026.02.18 | WebUI 改进、精选列表、首次开机默认播放列表、智能启动修复、SPIFFS 清理、Kasperaitis：电池监控与 telnet 格式 |
+| 2026.02.06 | 在线烧录器、improv 模式 |
+| 2026.02.04 | 扫描/连接 Wi-Fi、用 PIO 库而非本地库、Kasperaitis：ES8311 和 FT6336（用于 ES3C28） |
+| 2025.08.31 | 显示屏修复及来自 ёRadio 至 v0.9.693 的其他修复（含帧缓冲） |
+| 2025.08.20 | 在线更新器修复、WebUI 移动显示修复、WebUI 加 MQTT |
+| 2025.08.12 | 加入 `builds\` 文件夹分享配置、热点 AP 模式修复、`myoptions.h` 偏好、来自 ёRadio v0.9.574 的改进 |
+| 2025.08.10 | `ehRadio 开始`、文件夹重构、`data\` 文件保持未压缩（从 Releases 压缩，收音机可下载）、timezones.json 自动更新 |
+| 2025.07.23 | WebUI 更多选项 |
+| 2025.07.19 | PR 至 ёRadio v0.9.533：EEProm 存储改为 Preferences、修复无法显示某些字符的屏幕、加入 ESPFileUpdater（更新 timezones 和 Radio Browser 服务器）、正确的时区、`myoptions.h` 大量宏、电台搜索、播放队列改为 RTOS 后台任务、改进 JSON 和 CSV 文件导入、maleksm 的背光与解码器改进、移除 ESP8266 支持 |
 
-### Old ёRadio Readme
+### 旧 ёRadio Readme
 
-A full history of ёRadio from v0.4.177 to v0.9.533 can be viewed in the [old ёRadio Readme](README.old.md).
+ёRadio 从 v0.4.177 到 v0.9.533 的完整历史见 [旧 ёRadio Readme](README.old.md)。
 
-### Credit
+### 致谢
 
-Thanks to:
+感谢：
 
-  - [kle7rx](https://github.com/kle7rx) - the best debugger and stress-tester a dev would never ask for... 😉
-    `ru_RU` translation, mute functionality, VS1053/I2S fixing, Isolation schematics, SSD1327 fixes, SD1322 fixes, NV3007 support, OLED128x64 Minimal & Compact layouts, Default layouts for OLED256x64 & TFT428x142, nice layouts for TFT480x320
-  - [death-kiss78](https://github.com/death-kiss78) - some `ro_RO` & `it_IT` translations, SDMMC testing, initiated SD File Manager, inspired screensaver info text & screensaver sleep, sleep command fixes
-  - [Kasperaitis](https://github.com/kasperaitis) - `lt_LT` translation, initiating locales, battery support and widget, and a bunch of work for ES3C28P (including ES8311 decoder, FT6336 touchscreen)
-  - [e2002](https://github.com/e2002) - for [ёRadio](https://github.com/e2002/yoradio/) without which ehRadio would not be possible
+  - [kle7rx](https://github.com/kle7rx) - 开发者做梦也想要的最强调试和压力测试员……😉
+    `ru_RU` 翻译、静音功能、VS1053/I2S 修复、隔离电路图、SSD1327 修复、SD1322 修复、NV3007 支持、OLED128x64 极简与紧凑布局、OLED256x64 与 TFT428x142 默认布局、TFT480x320 漂亮布局
+  - [death-kiss78](https://github.com/death-kiss78) - 部分 `ro_RO` 与 `it_IT` 翻译、SDMMC 测试、发起 SD 文件管理器、启发屏保信息文本与屏保睡眠、睡眠命令修复
+  - [Kasperaitis](https://github.com/kasperaitis) - `lt_LT` 翻译、发起本地化、电池支持与部件、以及 ES3C28P 的一批工作（含 ES8311 解码器、FT6336 触摸屏）
+  - [e2002](https://github.com/e2002) - 没有 [ёRadio](https://github.com/e2002/yoradio/) 就没有 ehRadio
 
+> AI生成
