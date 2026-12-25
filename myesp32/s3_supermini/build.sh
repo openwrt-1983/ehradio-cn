@@ -40,4 +40,24 @@ else
   echo "[WARN] 未找到固件 $FIRMWARE"
 fi
 
+echo "[INFO] 生成全量包并复制到 666/ ..."
+ESPTOOL="/home/mima1234/.platformio/packages/tool-esptoolpy/esptool.py"
+PY_BIN="/mnt/sdb1/esp32/env/python/bin/python3.12"
+if [ ! -x "$ESPTOOL" ] || [ ! -x "$PY_BIN" ]; then
+  echo "[WARN] esptool 或 python 环境缺失，跳过全量包生成"
+else
+  MERGED="$ROOT_DIR/ehradio-cn-$(date +%Y%m%d).bin"
+  "$PY_BIN" "$ESPTOOL" --chip esp32s3 merge_bin -o "$MERGED" \
+    0x0 "$ROOT_DIR/.pio/build/s3_supermini/bootloader.bin" \
+    0x8000 "$ROOT_DIR/.pio/build/s3_supermini/partitions.bin" \
+    0x10000 "$ROOT_DIR/.pio/build/s3_supermini/firmware.bin"
+  DEST666="/mnt/sdb1/esp32/666"
+  mkdir -p "$DEST666"
+  # 只保留最新一个 ehradio-cn 全量包，旧的删掉
+  rm -f "$DEST666"/ehradio-cn-*.bin
+  cp "$MERGED" "$DEST666/"
+  rm -f "$MERGED"
+  ls -la "$DEST666"/ehradio-cn-*.bin
+fi
+
 echo "[INFO] 编译完成"
