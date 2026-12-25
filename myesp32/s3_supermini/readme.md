@@ -16,7 +16,7 @@ ESP32-S3 SuperMini 板级目录（ehradio / PlatformIO 体系，自包含汉化�
 
 | 文件 | 说明 |
 |---|---|
-| `platformio.ini` | PlatformIO 编译环境（4MB QIO flash + OPI PSRAM，ehradio_4MB.csv 分区表） |
+| `platformio.ini` | PlatformIO 编译环境（4MB QIO flash + OPI PSRAM，ehradio_4MB.csv 分区表：app0 3.57MB + littlefs 364KB） |
 | `myoptions.h` | 引脚配置（屏幕/音频），`DSP_LOCALE "zh_CN"` 全汉化 |
 | `locale/display/zh_CN.json` | 屏幕文字汉化（81 键） |
 | `locale/www/zh_CN.json` | WebUI 汉化（274 键） |
