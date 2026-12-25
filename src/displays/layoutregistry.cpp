@@ -42,7 +42,7 @@ static void setSlotName(uint8_t slot, const char* name) {
   strncpy(_userNames[slot], name, sizeof(_userNames[slot]) - 1);
   _userNames[slot][sizeof(_userNames[slot]) - 1] = '\0';
   if (_userNames[slot][0] == '\0')
-    snprintf(_userNames[slot], sizeof(_userNames[slot]), "Custom Layout %u", (unsigned)(slot + 1));
+    snprintf(_userNames[slot], sizeof(_userNames[slot]), "自定义布局 %u", (unsigned)(slot + 1));
 }
 
 // A slot is filled when it has a name.  The name and the values arrive together from the file loader,

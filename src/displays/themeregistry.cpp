@@ -66,7 +66,7 @@ static void setSlotName(uint8_t slot, const char* name) {
   while (*name == ' ') name++;
   strncpy(_userNames[slot], name, sizeof(_userNames[slot]) - 1);
   _userNames[slot][sizeof(_userNames[slot]) - 1] = '\0';
-  if (_userNames[slot][0] == '\0') snprintf(_userNames[slot], sizeof(_userNames[slot]), "Custom %u", (unsigned)(slot + 1));
+  if (_userNames[slot][0] == '\0') snprintf(_userNames[slot], sizeof(_userNames[slot]), "自定义 %u", (unsigned)(slot + 1));
 }
 
 uint8_t themeCount() { return THEME_TOTAL_MAX; }
