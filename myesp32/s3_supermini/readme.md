@@ -4,10 +4,12 @@ ESP32-S3 SuperMini 板级目录（ehradio / PlatformIO 体系，自包含汉化�
 
 ## 硬件
 
-- ESP32-S3-WROOM-1-N4R2（4MB Flash + 2MB PSRAM）
-- 显示屏：SSD1306 128x64 OLED（I2C）
-- 音频：MAX98357A I2S 功放（BCLK=5 LRCK=4 DIN=6）
-- 麦克风：INMP441（I2S0：WS=10 SCK=11 SD=3）—— ehradio 不支持麦克风输入，仅功放输出
+- Super Mini ESP32-S3（4MB Flash + 2MB PSRAM，引脚 GP 命名 = GPIO 编号）
+- 显示屏：SSD1306 128x64 OLED（I2C，来自 0.96 寸 OLED 模块带 4 按键）
+- 音频：MAX98357A I2S 功放（BCLK=GP5 LRCK=GP4 DIN=GP6）
+- RGB：板载 WS2812（GP48 DIN）
+- 电池：板载锂电池充电（B+/B-），ADC 读取 GP39（需分压电路）
+- 按键：OLED 模块 4 键 → BTN_PLAY=GP7 / BTN_PREV=GP2 / BTN_NEXT=GP9 / BTN_MODE=GP1
 - 无旋钮、无触摸屏
 
 ## 目录内容
@@ -33,6 +35,9 @@ ESP32-S3 SuperMini 板级目录（ehradio / PlatformIO 体系，自包含汉化�
 
 ## 待确认
 
-- OLED 引脚 SDA=8 / SCL=18 为占位值，接线后按实际修改 `myoptions.h`
+- OLED 引脚 SDA=GP8 / SCL=GP18 为按 Super Mini 板引脚选的默认值，接线后按实际修改 `myoptions.h`
+- 4 个按键引脚（PLAY=7/PREV=2/NEXT=9/MODE=1）按模块接线实际修改
+- 电池 ADC 用 GP39，需外接分压电路（若板载已有分压则直接用）
+- 若 OLED 模块实为 SH1106 控制器，把 `DSP_MODEL` 改为 `DSP_SH1106`
 
 > AI生成

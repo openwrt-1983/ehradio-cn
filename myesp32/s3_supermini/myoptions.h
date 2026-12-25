@@ -6,20 +6,21 @@
 /*        ************************************************************************      */
 /*        . . .  CHECK options.h for full options, examples, and overrides   . . .      */
 
-// ESP32-S3 SuperMini (WROOM-1-N4R2: 4MB Flash + 2MB PSRAM)
-// Display: SSD1306 128x64 OLED (I2C)
-// Audio: MAX98357A I2S amp (BCLK=5 LRCK=4 DIN=6)
-// Mic: INMP441 on I2S0 (WS=10 SCK=11 SD=3) — ehradio 不支持麦克风输入，仅功放输出
+// Super Mini ESP32-S3（4MB Flash + 2MB PSRAM，引脚 GP 命名 = GPIO 编号）
+// Display: SSD1306 128x64 OLED（I2C，来自 0.96 寸 OLED 模块带 4 按键）
+// Audio: MAX98357A I2S 功放（BCLK=GP5 LRCK=GP4 DIN=GP6）
+// RGB: WS2812 板载灯（GP48 DIN）
+// Battery: 板载锂电池充电（B+/B-），ADC 读取 GP39
+// Buttons: OLED 模块 4 键 → BTN_PLAY/PREV/NEXT/MODE
 //
 //                   |----------|
 //               3V3 |          | G
 //        OLED_SDA 8 |          | 18 OLED_SCL
 //                 5 |          | 4 I2S_LRC
 //                 6 |          | 5 I2S_BCLK
-//                10 |          | 11 I2S_SCK (mic)
-//                11 |          | 10 I2S_WS (mic)
-//                 3 |          | 3 I2S_SD (mic)
-//                18 |          | 8 OLED_SDA
+//         BTN_MODE 1 |          | 2 BTN_PREV
+//         BTN_PLAY 7 |          | 9 BTN_NEXT
+//        BAT_ADC 39 |          | 48 RGB_DIN
 //                   |----------|
 
 
@@ -29,7 +30,7 @@
 #define ENABLE_UPDATER // enables online updates
 
 /* --- SPI Bus Pins --- */
-/* SuperMini 无屏 SPI 显示，I2C OLED 用 I2C_SDA/I2C_SCL */
+/* Super Mini 无屏 SPI 显示，I2C OLED 用 I2C_SDA/I2C_SCL */
 
 /* --- Display --- */
 #define DSP_MODEL            DSP_SSD1306
@@ -48,6 +49,12 @@
 /* --- VS1053 disabled --- */
 #define VS1053_CS            255
 
+/* --- Buttons (OLED 模块 4 键) --- */
+#define BTN_PLAY             7
+#define BTN_PREV             2
+#define BTN_NEXT             9
+#define BTN_MODE             1
+
 /* --- No rotary encoder (SuperMini 无旋钮) --- */
 /* ENC_CLK / ENC_DT / ENC_SW 全部留默认 255 */
 #define ENC_STEPS            0
@@ -56,6 +63,13 @@
 /* TS_MODEL 留默认 */
 
 /* --- No IR remote --- */
+
+/* --- RGB LED (板载 WS2812, GP48) --- */
+#define RGB_LED_PIN          48
+
+/* --- Battery (板载锂电池, ADC 读取 GP39, 需分压电路) --- */
+#define BATTERY_PIN          39
+#define BATTERY_DIVIDER_RATIO 2.0
 
 /* --- User Defaults --- */
 #define TIMEZONE_NAME        "Asia/Shanghai"
