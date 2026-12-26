@@ -1,9 +1,11 @@
 # This partition scheme gives 3.57 MB to app0 and breaks OTA updates (no app1 partition)
 # s3_supermini: littlefs 缩至 364 KB（www gzip 后约 107 KB + 电台列表），app0 扩容
+# 2026-12-26: 从 app0 挪 64KB 给 coredump 分区，让崩溃能保存现场并上报重启真因
 # Name,   Type, SubType, Offset,  Size,     Flags
 nvs,      data, nvs,     0x9000,  0x5000,
 otadata,  data, ota,     0xe000,  0x2000,
-app0,     app,  ota_0,   0x10000, 0x395000,
+app0,     app,  ota_0,   0x10000, 0x385000,
+coredump, data, coredump,0x395000,0x10000,
 littlefs, data, littlefs,0x3A5000,0x5B000,
 #                END =    0x400000
-# nvs: 20 KB, otadata: 8 KB, app0: 3.57 MB, littlefs: 364 KB
+# nvs: 20 KB, otadata: 8 KB, app0: 3.57 MB, coredump: 64 KB, littlefs: 364 KB

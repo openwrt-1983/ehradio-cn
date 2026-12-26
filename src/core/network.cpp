@@ -1117,7 +1117,9 @@ void wifiReconnectionTask(void * pvParameters) {
   vTaskDelete(NULL);
 }
 
-#define DBGAP false
+#ifndef DBGAP
+  #define DBGAP false
+#endif
 
 void MyNetwork::begin() {
   // Initialize Improv early if not already done, so it's always available via Serial
@@ -1138,6 +1140,7 @@ void MyNetwork::begin() {
 
   startup.initNetwork();
   ctimer.detach();
+  BOOTLOG("DBGAP=%d ssidsCount=%u", DBGAP, config.ssidsCount);
   if (config.ssidsCount == 0 || DBGAP) {
     raiseSoftAP();
     return;
@@ -1254,12 +1257,17 @@ void rebootTime() {
 }
 
 void MyNetwork::raiseSoftAP() {
-  WiFi.mode(WIFI_AP);
+  WiFi.mode(WIFI_AP_STA);
   #ifdef AP_PASSWORD
-    WiFi.softAP(AP_SSID, AP_PASSWORD);
+    bool apOk = WiFi.softAP(AP_SSID, AP_PASSWORD);
   #else
-    WiFi.softAP(AP_SSID);
+    bool apOk = WiFi.softAP(AP_SSID);
   #endif
+  delay(100);
+  BOOTLOG("softAP result: %s, IP: %s, mode: %d",
+          apOk ? "OK" : "FAIL",
+          WiFi.softAPIP().toString().c_str(),
+          WiFi.getMode());
   dnsServer = new DNSServer();
   dnsServer->start(53, "*", WiFi.softAPIP());
   SERIALLOGLF();

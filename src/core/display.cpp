@@ -20,6 +20,9 @@
 #include "rgbled.h"
 #include "../locale/dsplocale.h"
 #include "../displays/dspcore.h"
+
+// 屏幕初始化标志（displaySSD1306.cpp 设置）
+bool dspScreenReady = false;
 #include "../displays/themes.h"
 #include "../displays/themeregistry.h"
 #include "../displays/layoutregistry.h"
@@ -400,6 +403,14 @@ void Display::init() {
   #endif
   _activeLocale = l10n_findLocale(config.store.locale_display);
   dsp.initDisplay();
+  if (!dspScreenReady) {
+    ERRORLOG("DISPLAY: screen init failed, skipping display task");
+    // ready() 要求 _bootStep==2；若停在 1，main.cpp 的 while(!display.ready()) 会永久卡死，
+    // 导致整机（含 AP / WebUI）无法启动。置为 2 让启动继续，仅跳过屏幕绘制。
+    _bootStep = 2;
+    displayQueue = NULL;
+    return;
+  }
   dsp.setFont((GFXfont *)displayFont());
   displayQueue=NULL;
   displayQueue = xQueueCreate(10, sizeof(requestParams_t));

@@ -9,6 +9,10 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
+# PlatformIO 核心目录固定到移动硬盘，避免工具链下载到 ~/.platformio 占满系统盘
+export PLATFORMIO_CORE_DIR="/mnt/sdb1/esp32/env/.platformio"
+mkdir -p "$PLATFORMIO_CORE_DIR"
+
 echo "[INFO] 复制板型配置到仓库根目录 ..."
 cp "$SCRIPT_DIR/platformio.ini" "$ROOT_DIR/platformio.ini"
 cp "$SCRIPT_DIR/myoptions.h"    "$ROOT_DIR/myoptions.h"
@@ -41,22 +45,29 @@ else
 fi
 
 echo "[INFO] 生成全量包并复制到 666/ ..."
-ESPTOOL="/home/mima1234/.platformio/packages/tool-esptoolpy/esptool.py"
+ESPTOOL="$PLATFORMIO_CORE_DIR/packages/tool-esptool/esptool"
 PY_BIN="/mnt/sdb1/esp32/env/python/bin/python3.12"
 if [ ! -x "$ESPTOOL" ] || [ ! -x "$PY_BIN" ]; then
   echo "[WARN] esptool 或 python 环境缺失，跳过全量包生成"
 else
-  MERGED="$ROOT_DIR/ehradio-cn-$(date +%Y%m%d).bin"
-  "$PY_BIN" "$ESPTOOL" --chip esp32s3 merge_bin -o "$MERGED" \
+  DEST666="/mnt/sdb1/esp32/666"
+  mkdir -p "$DEST666"
+  # 固件名固定沿用原名，不按日期改；直接输出到刷机目录，不动源码目录里的原始固件
+  MERGED="$DEST666/ehradio-cn-20261225.bin"
+  "$ESPTOOL" --chip esp32s3 merge-bin -o "$MERGED" \
     0x0 "$ROOT_DIR/.pio/build/s3_supermini/bootloader.bin" \
     0x8000 "$ROOT_DIR/.pio/build/s3_supermini/partitions.bin" \
     0x10000 "$ROOT_DIR/.pio/build/s3_supermini/firmware.bin"
-  DEST666="/mnt/sdb1/esp32/666"
-  mkdir -p "$DEST666"
-  # 只保留最新一个 ehradio-cn 全量包，旧的删掉
-  rm -f "$DEST666"/ehradio-cn-*.bin
-  cp "$MERGED" "$DEST666/"
-  rm -f "$MERGED"
+  # 填充到 4MB（4194304 字节），方便整片刷写
+  "$PY_BIN" -c "
+import os
+sz = os.path.getsize('$MERGED')
+if sz < 4194304:
+    with open('$MERGED','ab') as f: f.write(b'\xff'*(4194304-sz))
+    print(f'[INFO] 全量包已填充到 4MB（原 {sz} 字节）')
+else:
+    print(f'[WARN] 全量包 {sz} 字节已超 4MB')
+"
   ls -la "$DEST666"/ehradio-cn-*.bin
 fi
 
