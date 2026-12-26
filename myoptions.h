@@ -15,13 +15,13 @@
 //
 //                   |----------|
 //               3V3 |          | G
-//        OLED_SDA 8 |          | 18 OLED_SCL
-//                 5 |          | 4 I2S_LRC
-//                 6 |          | 5 I2S_BCLK
-//         BTN_MODE 1 |          | 2 BTN_PREV
-//         BTN_PLAY 7 |          | 9 BTN_NEXT
+//        BTN_PLAY 4 |          | 5 BTN_PREV
+//        BTN_NEXT 6 |          | 7 BTN_MODE
+//        OLED_SCL 1 |          | 2 OLED_SDA
 //        BAT_ADC 39 |          | 48 RGB_DIN
 //                   |----------|
+// OLED(I2C): SCL=GPIO1, SDA=GPIO2（用户已确认）
+// 按键 4 个: GPIO4/5/6/7（GPIO3 留空；4/5/6 原为 I2S 功放，I2S 已挪到 10/11/12 让给按键）
 
 
 /* --- Firmware File --- */
@@ -34,26 +34,27 @@
 
 /* --- Display --- */
 #define DSP_MODEL            DSP_SSD1306
-#define I2C_SDA              8
-#define I2C_SCL              18
+#define I2C_SDA              2
+#define I2C_SCL              1
 #define DSP_WIDTH            128
 #define DSP_HEIGHT           64
 #define BIG_BOOT_LOGO        true
 #define DSP_LOCALE           "zh_CN"   // 屏幕 + WebUI 均为简体中文
 
-/* --- Audio Decoder (I2S output → MAX98357A amp) --- */
-#define I2S_DOUT             6
-#define I2S_BCLK             5
-#define I2S_LRC              4
+/* --- Audio Decoder (I2S 从 4/5/6 挪到 10/11/12：4/5/6 让给 4 个按键) --- */
+/* 注：原 MAX98357A 接在 4/5/6，如需声音需把功放线改接到 10/11/12 */
+#define I2S_DOUT             10
+#define I2S_BCLK             11
+#define I2S_LRC              12
 
 /* --- VS1053 disabled --- */
 #define VS1053_CS            255
 
-/* --- Buttons (OLED 模块 4 键) --- */
-#define BTN_PLAY             7
-#define BTN_PREV             2
-#define BTN_NEXT             9
-#define BTN_MODE             1
+/* --- Buttons (4 个按键: GPIO4/5/6/7，GPIO3 留空) --- */
+#define BTN_PLAY             4
+#define BTN_PREV             5
+#define BTN_NEXT             6
+#define BTN_MODE             7
 
 /* --- No rotary encoder (SuperMini 无旋钮) --- */
 

@@ -67,7 +67,7 @@ static void dspMonoTail(DspCore& d) {
     dspScreenReady = true;
     BOOTLOG("SSD1306/1315 init OK at 0x%02X (SDA=%d SCL=%d)", foundAddr, I2C_SDA, I2C_SCL);
     ssd1306_command(SSD1306_CHARGEPUMP); ssd1306_command(0x14);
-    ssd1306_command(SSD1306_SETCONTRAST); ssd1306_command(0xCF);
+    ssd1306_command(SSD1306_SETCONTRAST); ssd1306_command(150); // 亮度 150/255（原 0xCF=207 偏高）
     ssd1306_command(SSD1306_DISPLAYON);
     dspMonoTail(*this);
   }
