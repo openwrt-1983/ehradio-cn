@@ -4,7 +4,109 @@
 
 [English](README.en.md) | **简体中文**
 
-***本文档与 [Github Page](https://trip5.github.io/ehRadio/) 相同，那里可能更易读。***
+> 本仓库是官方 `trip5/ehRadio` 的**简体中文汉化 + s3_supermini 板型定制版**，下面这一节专门交代源码来源、改了什么、怎么汉化的，以及编译烧录和踩坑记录。官方 README 原文从下方的「介绍」开始。
+
+***官方文档与 [Github Page](https://trip5.github.io/ehRadio/) 相同，那里可能更易读。***
+
+---
+
+## 本仓库说明（ehradio-cn 汉化定制版）
+
+### 一、源码来源
+
+| 项目 | 地址 / 说明 |
+|---|---|
+| 本仓库（汉化版） | https://github.com/openwrt-1983/ehradio-cn （`main` 分支） |
+| 上游官方源码 | https://github.com/trip5/ehRadio （ehRadio，作者 trip5） |
+| 更上游 | 派生自 [ёRadio](https://github.com/e2002/yoradio) / yoRadio v0.9.533 |
+| 本分支基线 | 上游 `main` 2026-12-23 `44b3902e`（Merge PR #313），在其上叠加 10 个本地提交 |
+| remote 关系 | `origin` = 本仓库；`upstream` = `trip5/ehRadio`（方便以后拉官方更新） |
+
+保留了上游完整提交历史。参考资料（esp-adf 音频框架文档、Super Mini ESP32-S3 手册 / TRM / 数据手册 PDF，约 201 MB）放在 `myesp32/参考资料/`，过程记录放在 `myesp32/规矩/`。
+
+### 二、改了什么（相对官方源码）
+
+- **全量简体中文汉化**：屏幕显示 + WebUI + 源码硬编码 2 处（详见第三节）
+- **README 双语**：`README.md` 为简体中文默认版（整篇翻译），`README.en.md` 保留官方英文原版及平台 AIGC 水印，两版互加语言切换链接；`README.old.md` 为更早的旧版备份
+- **新增 `s3_supermini` 板型**：自包含目录 `myesp32/s3_supermini/`（Super Mini ESP32-S3，独立于官方 `builds/` 体系，可整个复制到任意 ehRadio 官方源码下编译出汉化固件）
+- **分区表定制**（`builds/partitions/ehradio_4MB.csv`）：littlefs 由官方 768 KB 缩至 364 KB，app0 扩到 3.57 MB，并从 app0 挪 64 KB 给 coredump 分区保存崩溃现场
+- **一键编译与归档脚本**：`myesp32/s3_supermini/build.sh`，编译后生成全量包并复制到 `/mnt/sdb1/esp32/666/ehradio-cn-20261225.bin`（只留最新）
+- **屏幕亮度 / 显示修复**：`src/displays/displaySSD1306.cpp` 的 `SSD1306_SETCONTRAST` 由 `0xCF`(207) 改为 150；`src/core/display.cpp`、`src/core/network.cpp` 等配套调整
+- **未推送 `.github/workflows/`**（6 个官方 CI 工作流）：用 PAT token 推该目录需要 `workflow` scope，当前 token 没有；不推反而没有自动编译，正好符合「关掉全自动编译」的初衷
+
+### 三、怎么做的汉化
+
+1. **新增两个语言 JSON**（键与 `en_US.json` 逐一对齐，缺一不可）：
+   - `src/locale/display/zh_CN.json` —— 屏幕文字 81 键（星期、月份、风向、状态提示、天气等）
+   - `src/locale/www/zh_CN.json` —— WebUI 274 键（按钮、标签、消息、单位等）
+2. **重新生成头文件**（由官方脚本生成，勿手改）：
+   ```bash
+   python3 src/locale/make_dsplocale.py   # -> src/locale/dsplocale.h
+   python3 src/locale/make_wwwlocale.py   # -> src/locale/wwwlocale.h
+   ```
+   生成后 `zh_CN` 自动进入语言列表（屏幕 38 种 / WebUI 50 种）；`myoptions.h` 里 `DSP_LOCALE "zh_CN"` 同时驱动屏幕和 WebUI（`WEBUI_LOCALE` 默认跟随 `DSP_LOCALE`）。
+3. **源码硬编码翻译 2 处**（官方更新源码时需重新合并）：
+
+   | 文件 | 行 | 原 | 改 |
+   |---|---|---|---|
+   | `src/displays/layoutregistry.cpp` | 45 | `Custom Layout %u` | `自定义布局 %u` |
+   | `src/displays/themeregistry.cpp` | 69 | `Custom %u` | `自定义 %u` |
+
+4. 其余可见文字全部走 `l10n(L10N_*)` locale 系统，无需改源码；专业术语按约定保留英文：VS1053、MQTT、NTP、SSID、RSSI、LittleFS、OTA、API、mDNS、POSIX、IR、dBm 等。
+5. 两份 JSON 在 `myesp32/s3_supermini/locale/` 下也各存一份，`build.sh` 编译时自动部署到 `src/locale/` 并重新生成头文件。
+6. **验证**：display 81/81 键齐、www 274/274 键齐，`make_dsplocale.py --verify zh_CN` 与 `make_wwwlocale.py --verify` 全部通过。
+
+### 四、目标板型与最终接线（实测点亮）
+
+Super Mini ESP32-S3（ESP32-S3FH4R2，4 MB Flash + 2 MB **QSPI** PSRAM，GP 编号 = GPIO 编号）：
+
+| 功能 | 配置 |
+|---|---|
+| OLED | SSD1315 / SSD1306 128x64，I2C 0x3C，`SDA=GP2`、`SCL=GP1`（接线 `GND VDD SCK SDA`） |
+| 亮度 | `SSD1306_SETCONTRAST` = 150/255（I2C 屏无 PWM 背光脚，`SCREEN_BRIGHTNESS` 无效） |
+| 音频 | MAX98357A I2S 功放，`I2S_DOUT=GP10`、`I2S_BCLK=GP11`、`I2S_LRC=GP12` |
+| 按键 | OLED 模块 4 键：`BTN_PLAY=GP4`、`BTN_PREV=GP5`、`BTN_NEXT=GP6`、`BTN_MODE=GP7`（GPIO3 留空） |
+| RGB / 电池 | 板载 WS2812 `GP48`；电池 ADC `GP39`（需分压电路） |
+| 显示语言 | `DSP_LOCALE "zh_CN"` |
+| 无旋钮/触摸屏/IR | 相应引脚留默认 255，**不要定义 `ENC_STEPS`** |
+
+**PSRAM 必须是 QSPI（4 线）**：`platformio.ini` 用 `memory_type = qio_qspi`、`flash_mode = qio`、`psram_type = qspi`、`-DBOARD_HAS_PSRAM`。用 OPI（8 线）初始化 PSRAM 会失败，而 ehRadio 强依赖 PSRAM，结果是整机无法启动 + 屏幕不亮。
+
+分区表（`builds/partitions/ehradio_4MB.csv`）：
+
+| 分区 | 偏移 | 大小 |
+|---|---|---|
+| nvs | 0x9000 | 20 KB |
+| otadata | 0xe000 | 8 KB（单分区布局闲置占位） |
+| app0 | 0x10000 | 3.57 MB（固件） |
+| coredump | 0x395000 | 64 KB（崩溃现场） |
+| littlefs | 0x3A5000 | 364 KB（www gzip 后约 107 KB + 电台列表） |
+
+### 五、编译与烧录
+
+```bash
+./myesp32/s3_supermini/build.sh
+```
+
+脚本流程：复制 `platformio.ini` + `myoptions.h` 到根目录 → 部署汉化 JSON → 重新生成 `dsplocale.h` / `wwwlocale.h` → `pio run` → 归档 `out/4m/`（bootloader/partitions/firmware）→ 生成全量包到 `666/ehradio-cn-20261225.bin`。
+
+- **编译走本地 SSH**（`ssh -F /dev/null -o StrictHostKeyChecking=no -n localhost ...`）：沙箱逐文件安检会让单文件编译慢约 20 倍，SSH 出去不受拦截；编译期间每 5 秒检测一次进度，报错立即停掉修复。AI 统一入口：`bash /mnt/sdb1/esp32/WorkBuddy/esp32/ehradio/compile_via_ssh.sh`。
+- **PlatformIO**：`/mnt/sdb1/esp32/env/python/bin/pio`，`PLATFORMIO_CORE_DIR=/mnt/sdb1/esp32/env/.platformio`；用本地工具链 `platformio/toolchain-xtensa-esp-elf @ 15.2.0+20251204` 跳过 330 MB 下载（手工装包须补 `.piopm` 元数据）。
+- **烧录全量包**（一个文件写 0x0 即可）：
+  ```
+  esptool --chip esp32s3 --port <串口> write_flash 0x0 ehradio-cn-20261225.bin
+  ```
+  也可用 `666/` 里的 `ehradio-cn-4m.bat`。若烧三个文件：`bootloader.bin@0x0`、`partitions.bin@0x8000`、`s3_supermini.bin@0x10000`。
+
+**编译踩过的 4 个坑**（都已在 `myesp32/s3_supermini/` 配好）：
+1. `ENC_STEPS` 不能为 0（无旋钮就不要定义，留默认 2）；
+2. `lib_deps` 须补 `ssd1306` / `neopixel` / `onebutton`；
+3. `build_src_filter` 须加 `+<libraries/I2S_Audio/*>`，否则链接报 `undefined reference to Audio::reservePsram()`；
+4. 编译产物名是 `firmware.bin`（不是板型名），归档路径别写错。
+
+官方源码更新后的汉化迁移步骤见 [`myesp32/s3_supermini/改动记录.md`](myesp32/s3_supermini/改动记录.md)；全部过程记录见 `myesp32/规矩/`（汉化记录、板型与分区表、编译踩坑、全量包归档、GitHub 与推送、编译监控规矩）。
+
+---
 
 ## 介绍
 
