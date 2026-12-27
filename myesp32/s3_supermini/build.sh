@@ -36,9 +36,13 @@ echo "[INFO] 归档固件到 out/4m/ ..."
 mkdir -p "$ROOT_DIR/out/4m"
 FIRMWARE="$ROOT_DIR/.pio/build/s3_supermini/firmware.bin"
 if [ -f "$FIRMWARE" ]; then
-  cp "$FIRMWARE" "$ROOT_DIR/out/4m/s3_supermini.bin"
-  cp "$ROOT_DIR/.pio/build/s3_supermini/bootloader.bin" "$ROOT_DIR/out/4m/"
-  cp "$ROOT_DIR/.pio/build/s3_supermini/partitions.bin" "$ROOT_DIR/out/4m/"
+  # 统一命名：前缀 ehradio-cn + 烧录地址 + 短标识
+  cp "$FIRMWARE" "$ROOT_DIR/out/4m/ehradio-cn-0x10000-firmware.bin"
+  cp "$FIRMWARE" "$ROOT_DIR/out/4m/ehradio-cn-0x10000-s3_supermini.bin"
+  cp "$ROOT_DIR/.pio/build/s3_supermini/bootloader.bin" "$ROOT_DIR/out/4m/ehradio-cn-0x0-bootloader.bin"
+  cp "$ROOT_DIR/.pio/build/s3_supermini/partitions.bin" "$ROOT_DIR/out/4m/ehradio-cn-0x8000-partitions.bin"
+  # 清理旧命名归档
+  rm -f "$ROOT_DIR/out/4m/s3_supermini.bin" "$ROOT_DIR/out/4m/bootloader.bin" "$ROOT_DIR/out/4m/partitions.bin"
   ls -la "$ROOT_DIR/out/4m/"
 else
   echo "[WARN] 未找到固件 $FIRMWARE"
@@ -52,8 +56,9 @@ if [ ! -x "$ESPTOOL" ] || [ ! -x "$PY_BIN" ]; then
 else
   DEST666="/mnt/sdb1/esp32/666"
   mkdir -p "$DEST666"
-  # 固件名固定沿用原名，不按日期改；直接输出到刷机目录，不动源码目录里的原始固件
-  MERGED="$DEST666/ehradio-cn-20261225.bin"
+  # 统一命名：前缀 ehradio-cn + 烧录地址 + 短标识；固定不按日期改，只保留最新全量包
+  MERGED="$DEST666/ehradio-cn-0x0-full.bin"
+  rm -f "$DEST666"/ehradio-cn-20261225.bin
   "$ESPTOOL" --chip esp32s3 merge-bin -o "$MERGED" \
     0x0 "$ROOT_DIR/.pio/build/s3_supermini/bootloader.bin" \
     0x8000 "$ROOT_DIR/.pio/build/s3_supermini/partitions.bin" \

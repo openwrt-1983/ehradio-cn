@@ -30,7 +30,7 @@
 - **README 双语**：`README.md` 为简体中文默认版（整篇翻译），`README.en.md` 保留官方英文原版及平台 AIGC 水印，两版互加语言切换链接；`README.old.md` 为更早的旧版备份
 - **新增 `s3_supermini` 板型**：自包含目录 `myesp32/s3_supermini/`（Super Mini ESP32-S3，独立于官方 `builds/` 体系，可整个复制到任意 ehRadio 官方源码下编译出汉化固件）
 - **分区表定制**（`builds/partitions/ehradio_4MB.csv`）：littlefs 由官方 768 KB 缩至 364 KB，app0 扩到 3.57 MB，并从 app0 挪 64 KB 给 coredump 分区保存崩溃现场
-- **一键编译与归档脚本**：`myesp32/s3_supermini/build.sh`，编译后生成全量包并复制到 `/mnt/sdb1/esp32/666/ehradio-cn-20261225.bin`（只留最新）
+- **一键编译与归档脚本**：`myesp32/s3_supermini/build.sh`，产物统一命名为「`ehradio-cn` + 烧录地址 + 短标识」，全量包复制到 `/mnt/sdb1/esp32/666/ehradio-cn-0x0-full.bin`（只留最新）
 - **屏幕亮度 / 显示修复**：`src/displays/displaySSD1306.cpp` 的 `SSD1306_SETCONTRAST` 由 `0xCF`(207) 改为 150；`src/core/display.cpp`、`src/core/network.cpp` 等配套调整
 - **未推送 `.github/workflows/`**（6 个官方 CI 工作流）：用 PAT token 推该目录需要 `workflow` scope，当前 token 没有；不推反而没有自动编译，正好符合「关掉全自动编译」的初衷
 
@@ -88,13 +88,23 @@ Super Mini ESP32-S3（ESP32-S3FH4R2，4 MB Flash + 2 MB **QSPI** PSRAM，GP 编�
 ./myesp32/s3_supermini/build.sh
 ```
 
-脚本流程：复制 `platformio.ini` + `myoptions.h` 到根目录 → 部署汉化 JSON → 重新生成 `dsplocale.h` / `wwwlocale.h` → `pio run` → 归档 `out/4m/`（bootloader/partitions/firmware）→ 生成全量包到 `666/ehradio-cn-20261225.bin`。
+脚本流程：复制 `platformio.ini` + `myoptions.h` 到根目录 → 部署汉化 JSON → 重新生成 `dsplocale.h` / `wwwlocale.h` → `pio run` → 归档 `out/4m/`（统一命名为 `ehradio-cn-<烧录地址>-<短标识>.bin`）→ 生成全量包到 `666/ehradio-cn-0x0-full.bin`。
+
+产物命名一览（前缀 `ehradio-cn` + 烧录地址 + 短标识）：
+
+| 文件 | 烧录地址 | 说明 |
+|---|---|---|
+| `ehradio-cn-0x0-full.bin` | 0x0 | 全量包（bootloader+partitions+firmware 合并并填充至 4MB） |
+| `ehradio-cn-0x0-bootloader.bin` | 0x0 | bootloader |
+| `ehradio-cn-0x8000-partitions.bin` | 0x8000 | 分区表 |
+| `ehradio-cn-0x10000-firmware.bin` | 0x10000 | 主固件 |
+| `ehradio-cn-0x10000-s3_supermini.bin` | 0x10000 | 主固件归档副本（与 firmware 内容相同） |
 
 - **编译走本地 SSH**（`ssh -F /dev/null -o StrictHostKeyChecking=no -n localhost ...`）：沙箱逐文件安检会让单文件编译慢约 20 倍，SSH 出去不受拦截；编译期间每 5 秒检测一次进度，报错立即停掉修复。AI 统一入口：`bash /mnt/sdb1/esp32/WorkBuddy/esp32/ehradio/compile_via_ssh.sh`。
 - **PlatformIO**：`/mnt/sdb1/esp32/env/python/bin/pio`，`PLATFORMIO_CORE_DIR=/mnt/sdb1/esp32/env/.platformio`；用本地工具链 `platformio/toolchain-xtensa-esp-elf @ 15.2.0+20251204` 跳过 330 MB 下载（手工装包须补 `.piopm` 元数据）。
 - **烧录全量包**（一个文件写 0x0 即可）：
   ```
-  esptool --chip esp32s3 --port <串口> write_flash 0x0 ehradio-cn-20261225.bin
+  esptool --chip esp32s3 --port <串口> write_flash 0x0 ehradio-cn-0x0-full.bin
   ```
   也可用 `666/` 里的 `ehradio-cn-4m.bat`。若烧三个文件：`bootloader.bin@0x0`、`partitions.bin@0x8000`、`s3_supermini.bin@0x10000`。
 
