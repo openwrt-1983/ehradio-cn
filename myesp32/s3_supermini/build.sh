@@ -32,17 +32,21 @@ PIO_BIN="/mnt/sdb1/esp32/env/python/bin/pio"
 if [ ! -x "$PIO_BIN" ]; then PIO_BIN="pio"; fi
 "$PIO_BIN" run
 
+echo "[INFO] 生成 LittleFS 文件系统镜像（WebUI，烧录到 0x3A5000）..."
+"$PIO_BIN" run -e s3_supermini -t buildfs
+
 echo "[INFO] 归档固件到 out/4m/ ..."
 mkdir -p "$ROOT_DIR/out/4m"
 FIRMWARE="$ROOT_DIR/.pio/build/s3_supermini/firmware.bin"
 if [ -f "$FIRMWARE" ]; then
-  # 统一命名：前缀 ehradio-cn + 烧录地址 + 短标识
-  cp "$FIRMWARE" "$ROOT_DIR/out/4m/ehradio-cn-0x10000-firmware.bin"
-  cp "$FIRMWARE" "$ROOT_DIR/out/4m/ehradio-cn-0x10000-s3_supermini.bin"
+  # 统一命名：前缀 ehradio-cn + 烧录地址（4 个分区地址各不相同）
   cp "$ROOT_DIR/.pio/build/s3_supermini/bootloader.bin" "$ROOT_DIR/out/4m/ehradio-cn-0x0-bootloader.bin"
   cp "$ROOT_DIR/.pio/build/s3_supermini/partitions.bin" "$ROOT_DIR/out/4m/ehradio-cn-0x8000-partitions.bin"
-  # 清理旧命名归档
-  rm -f "$ROOT_DIR/out/4m/s3_supermini.bin" "$ROOT_DIR/out/4m/bootloader.bin" "$ROOT_DIR/out/4m/partitions.bin"
+  cp "$FIRMWARE" "$ROOT_DIR/out/4m/ehradio-cn-0x10000-firmware.bin"
+  cp "$ROOT_DIR/.pio/build/s3_supermini/littlefs.bin" "$ROOT_DIR/out/4m/ehradio-cn-0x3A5000-littlefs.bin"
+  # 清理旧命名/重复地址归档
+  rm -f "$ROOT_DIR/out/4m/s3_supermini.bin" "$ROOT_DIR/out/4m/bootloader.bin" \
+        "$ROOT_DIR/out/4m/partitions.bin" "$ROOT_DIR/out/4m/ehradio-cn-0x10000-s3_supermini.bin"
   ls -la "$ROOT_DIR/out/4m/"
 else
   echo "[WARN] 未找到固件 $FIRMWARE"

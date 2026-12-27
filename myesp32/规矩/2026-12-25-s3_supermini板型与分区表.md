@@ -40,11 +40,11 @@ Super Mini ESP32-S3（4MB Flash + 2MB PSRAM，引脚 GP 命名 = GPIO 编号）�
 
 ```
 out/
-├── 4m/   ← 本次固件（s3_supermini.bin + bootloader.bin + partitions.bin）
+├── 4m/   ← 本次固件（ehradio-cn-0x0-bootloader.bin + ehradio-cn-0x8000-partitions.bin + ehradio-cn-0x10000-firmware.bin + ehradio-cn-0x3A5000-littlefs.bin）
 ├── 8m/   ← 待用
 └── 16m/  ← 待用
 ```
 
-烧录三个文件：bootloader@0x0、partitions@0x8000、s3_supermini.bin@0x10000。
+烧录四个文件：bootloader@0x0、partitions@0x8000、firmware@0x10000、littlefs@0x3A5000；或只烧根目录全量包 `ehradio-cn-0x0-full.bin` 到 0x0。
 
 > AI生成

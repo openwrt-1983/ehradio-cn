@@ -88,17 +88,19 @@ Super Mini ESP32-S3（ESP32-S3FH4R2，4 MB Flash + 2 MB **QSPI** PSRAM，GP 编�
 ./myesp32/s3_supermini/build.sh
 ```
 
-脚本流程：复制 `platformio.ini` + `myoptions.h` 到根目录 → 部署汉化 JSON → 重新生成 `dsplocale.h` / `wwwlocale.h` → `pio run` → 归档 `out/4m/`（统一命名为 `ehradio-cn-<烧录地址>-<短标识>.bin`）→ 生成全量包到 `666/ehradio-cn-0x0-full.bin`。
+脚本流程：复制 `platformio.ini` + `myoptions.h` 到根目录 → 部署汉化 JSON → 重新生成 `dsplocale.h` / `wwwlocale.h` → `pio run` → `pio run -t buildfs` 生成 LittleFS 镜像 → 归档 `out/4m/`（统一命名为 `ehradio-cn-<烧录地址>-<短标识>.bin`）→ 生成全量包到 `666/ehradio-cn-0x0-full.bin`。
 
 产物命名一览（前缀 `ehradio-cn` + 烧录地址 + 短标识）：
 
 | 文件 | 烧录地址 | 说明 |
 |---|---|---|
-| `ehradio-cn-0x0-full.bin` | 0x0 | 全量包（bootloader+partitions+firmware 合并并填充至 4MB） |
+| `ehradio-cn-0x0-full.bin` | 0x0 | 全量包（bootloader+partitions+firmware 合并并填充至 4MB），一个文件搞定 |
 | `ehradio-cn-0x0-bootloader.bin` | 0x0 | bootloader |
 | `ehradio-cn-0x8000-partitions.bin` | 0x8000 | 分区表 |
-| `ehradio-cn-0x10000-firmware.bin` | 0x10000 | 主固件 |
-| `ehradio-cn-0x10000-s3_supermini.bin` | 0x10000 | 主固件归档副本（与 firmware 内容相同） |
+| `ehradio-cn-0x10000-firmware.bin` | 0x10000 | 主固件（app0） |
+| `ehradio-cn-0x3A5000-littlefs.bin` | 0x3A5000 | WebUI 文件系统镜像（LittleFS，364KB） |
+
+四个分文件对应分区表里的四个烧录地址（0x0 / 0x8000 / 0x10000 / 0x3A5000），互不重复；全量包是 bootloader+partitions+firmware 的合并件，单独烧 0x0 即可（WebUI 首次启动格式化后联网下载，也可再单独烧 littlefs.bin 到 0x3A5000 离线使用）。
 
 - **编译走本地 SSH**（`ssh -F /dev/null -o StrictHostKeyChecking=no -n localhost ...`）：沙箱逐文件安检会让单文件编译慢约 20 倍，SSH 出去不受拦截；编译期间每 5 秒检测一次进度，报错立即停掉修复。AI 统一入口：`bash /mnt/sdb1/esp32/WorkBuddy/esp32/ehradio/compile_via_ssh.sh`。
 - **PlatformIO**：`/mnt/sdb1/esp32/env/python/bin/pio`，`PLATFORMIO_CORE_DIR=/mnt/sdb1/esp32/env/.platformio`；用本地工具链 `platformio/toolchain-xtensa-esp-elf @ 15.2.0+20251204` 跳过 330 MB 下载（手工装包须补 `.piopm` 元数据）。
@@ -106,7 +108,7 @@ Super Mini ESP32-S3（ESP32-S3FH4R2，4 MB Flash + 2 MB **QSPI** PSRAM，GP 编�
   ```
   esptool --chip esp32s3 --port <串口> write_flash 0x0 ehradio-cn-0x0-full.bin
   ```
-  也可用 `666/` 里的 `ehradio-cn-4m.bat`。若烧三个文件：`bootloader.bin@0x0`、`partitions.bin@0x8000`、`s3_supermini.bin@0x10000`。
+  也可用 `666/` 里的 `ehradio-cn-4m.bat`。若分文件烧录：`ehradio-cn-0x0-bootloader.bin@0x0`、`ehradio-cn-0x8000-partitions.bin@0x8000`、`ehradio-cn-0x10000-firmware.bin@0x10000`、`ehradio-cn-0x3A5000-littlefs.bin@0x3A5000`。
 
 **编译踩过的 4 个坑**（都已在 `myesp32/s3_supermini/` 配好）：
 1. `ENC_STEPS` 不能为 0（无旋钮就不要定义，留默认 2）；
